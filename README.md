@@ -1,4 +1,4 @@
-# Course Finder, IIT Bombay (private)
+# Course Finder, IIT Bombay
 
 A personal planning tool for Spring 2027, built on data from ASC
 (asc.iitb.ac.in, Academic → All About Courses).
