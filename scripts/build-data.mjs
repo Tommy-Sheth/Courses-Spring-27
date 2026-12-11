@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+/**
+ * build-data.mjs — turns the ASC bundle into the two files the site loads.
+ *
+ *   input   data/asc/asc-courses-bundle.json   (made by scripts/scrape-asc.browser.js)
+ *           data/asc/credits.json              (optional: { "CS213": "6", … })
+ *           data/source/Prerequisite.xlsx      (optional: prerequisites, equivalents, consent)
+ *   output  public/data/catalog.json           running courses for the planning semester
+ *           public/data/grades.json            grading statistics, one entry per course × semester
+ *
+ *   npm run build:data
+ */
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import XLSXModule from "xlsx";
+
+const XLSX = XLSXModule.readFile ? XLSXModule : XLSXModule.default;
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const P = {
+  bundle: path.join(ROOT, "data/asc/asc-courses-bundle.json"),
+  credits: path.join(ROOT, "data/asc/credits.json"),
+  prereq: path.join(ROOT, "data/source/Prerequisite.xlsx"),
+  out: path.join(ROOT, "public/data"),
+};
+
+const clean = (v) => String(v ?? "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+const prettyCode = (c) => {
+  const s = clean(c).toUpperCase();
+  const m = s.replace(/\s+/g, "").match(/^([A-Z]{2,4})(\d{2,4}[A-Z]?)$/);
+  return m ? `${m[1]} ${m[2]}` : s;
+};
+const SEM = { 1: "Autumn", 2: "Spring", 3: "Summer" };
+const semLabel = (key) => {
+  const [y, s] = key.split("-").map(Number);
+  return `${SEM[s] ?? "Term " + s} ${s === 1 ? y : y + 1}`;
+};
+
+/** "I - A B, I - C D" → ["A B", "C D"]  (ASC prefixes each name with its role) */
+function instructors(raw) {
+  return clean(raw)
+    .split(/\s*,\s*(?=[A-Z]{1,3}\s*-\s)|\n/)
+    .map((s) => s.replace(/^[A-Z]{1,3}\s*-\s*/, "").replace(/^(prof\.?|dr\.?)\s+/i, "").trim())
+    .filter((s) => s.length > 1 && !/^(tba|na|-)$/i.test(s));
+}
+
+const MEETING = /(Mon|Tue|Wed|Thu|Fri|Sat) (\S+) (\d\d:\d\d) (\d\d:\d\d)(?: @(.*?))?(?=,(?:Mon|Tue|Wed|Thu|Fri|Sat) |$)/g;
+function meetings(str) {
+  const out = [];
+  for (const m of String(str ?? "").matchAll(MEETING)) out.push({ day: m[1], slot: m[2], start: m[3], end: m[4], ...(m[5] ? { venue: clean(m[5]) } : {}) });
+  return out;
+}
+const slotsFromLabel = (label) => {
+  if (/^\d{1,2}$/.test(label)) return [`${label}A`, `${label}B`, ...(["1", "2", "3", "12"].includes(label) ? [`${label}C`] : [])];
+  if (/^(L[1-6X]|X[1-3ABE])$/.test(label)) return [label];
+  return [];
+};
+const slotOrder = (s) => {
+  const m = s.match(/^(\d+)([A-C])$/);
+  return m ? Number(m[1]) * 10 + m[2].charCodeAt(0) : s.startsWith("L") ? 500 + s.charCodeAt(1) : 600 + s.charCodeAt(1);
+};
+
+function readPrereqSheet(file) {
+  const wb = XLSX.readFile(file);
+  const grid = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
+  const head = grid[0].map((h) => clean(h).toLowerCase());
+  const col = (n) => head.indexOf(n.toLowerCase());
+  const C = { code: col("CourseCode"), credit: col("CourseCredit"), type: col("Type"), courses: col("Courses"), consent: col("InstructorConsent"), remark: col("Remark") };
+  const map = new Map();
+  for (const row of grid.slice(1)) {
+    const code = prettyCode(row[C.code]);
+    if (!code) continue;
+    const rec = map.get(code) ?? { prereq: new Set(), equiv: new Set() };
+    const type = clean(row[C.type]).toLowerCase();
+    const expr = clean(row[C.courses]).replace(/([A-Za-z]{2,4})\s?(\d{2,4})/g, (_, a, b) => `${a.toUpperCase()} ${b}`);
+    if (expr && type.startsWith("prerequis")) rec.prereq.add(expr);
+    if (expr && type.startsWith("equivalent")) rec.equiv.add(expr);
+    rec.credits ??= Number(row[C.credit]) || null;
+    rec.instructorConsent ??= clean(row[C.consent]) || undefined;
+    rec.remarks ??= clean(row[C.remark]) || undefined;
+    map.set(code, rec);
+  }
+  return map;
+}
+
+async function readJson(file, fallback) {
+  try {
+    return JSON.parse(await fs.readFile(file, "utf-8"));
+  } catch {
+    return fallback;
+  }
+}
+
+async function main() {
+  const b = await readJson(P.bundle, null);
+  if (!b) throw new Error(`Missing ${path.relative(ROOT, P.bundle)}. Run scripts/scrape-asc.browser.js on ASC and save the download there.`);
+  const { dict } = b.current;
+  const D = (i) => (i == null ? "" : dict[i] ?? "");
+
+  // ---- planning-semester catalogue
+  const courses = new Map();
+  for (const [rawCode, c] of Object.entries(b.current.courses)) {
+    const code = prettyCode(rawCode);
+    const restrictions = (c.r ? c.r.split(";") : []).map((t) => {
+      const [batch, dept, prog, allow, over] = t.split("|");
+      return { batch, dept: D(Number(dept)), program: D(Number(prog)), allow: allow === "A", overridable: over === "O" };
+    });
+    courses.set(code, {
+      code,
+      name: clean(c.n),
+      dept: D(c.dn) || D(c.p),
+      credits: null,
+      ...(c.ct ? { type: c.ct } : {}),
+      ...(D(c.cat) ? { category: D(c.cat) } : {}),
+      sections: [],
+      ...(restrictions.length ? { restrictions } : {}),
+    });
+  }
+  for (const [rawCode, ins, label, mstr, div, lim, , venue] of b.current.secs) {
+    const course = courses.get(prettyCode(rawCode));
+    if (!course) continue;
+    const ms = meetings(mstr);
+    const slots = [...new Set(ms.length ? ms.map((m) => m.slot) : slotsFromLabel(label))].sort((a, x) => slotOrder(a) - slotOrder(x));
+    const sec = {
+      instructors: instructors(ins),
+      slots,
+      ...(label ? { slotLabel: label } : {}),
+      ...(ms.length ? { meetings: ms } : {}),
+      ...(div ? { division: div } : {}),
+      ...(Number(lim) ? { limit: Number(lim) } : {}),
+      ...(clean(venue) ? { venue: clean(venue) } : {}),
+    };
+    // identical sections (same people, slots and division) appear twice for lecture+lab listings; keep one
+    const key = (s) => JSON.stringify([s.instructors, s.slots, s.division ?? "", s.meetings?.map((m) => m.day + m.start) ?? []]);
+    if (!course.sections.some((s) => key(s) === key(sec))) course.sections.push(sec);
+  }
+
+  // ---- pre-registration criteria
+  for (const p of b.prereg?.courses ?? []) {
+    const c = courses.get(prettyCode(p.code));
+    if (c) c.prereg = { category: p.category, maxCourse: p.maxCourse, rules: p.rules };
+  }
+
+  // ---- prerequisites sheet, then credits from ASC (ASC wins)
+  let matched = 0;
+  try {
+    const sheet = readPrereqSheet(P.prereq);
+    for (const c of courses.values()) {
+      const r = sheet.get(c.code);
+      if (!r) continue;
+      matched++;
+      if (r.credits) c.credits = r.credits;
+      if (r.prereq.size) c.prerequisites = [...r.prereq].join("; ");
+      if (r.equiv.size) c.equivalents = [...r.equiv].join("; ");
+      if (r.instructorConsent) c.instructorConsent = r.instructorConsent;
+      if (r.remarks) c.remarks = r.remarks;
+    }
+  } catch (e) {
+    console.log("Prerequisite sheet skipped:", e.message);
+  }
+  const credits = { ...(await readJson(P.credits, {})), ...(b.credits ?? {}) };
+  for (const [code, cr] of Object.entries(credits)) {
+    const c = courses.get(prettyCode(code));
+    if (c && Number(cr)) c.credits = Number(cr);
+  }
+
+  // ---- grading statistics
+  const offerings = [];
+  for (const [semKey, byCode] of Object.entries(b.grades)) {
+    for (const [rawCode, counts] of Object.entries(byCode)) {
+      const info = b.past[semKey]?.[rawCode];
+      offerings.push({
+        code: prettyCode(rawCode),
+        ...(info?.[0] ? { name: clean(info[0]) } : {}),
+        semester: semLabel(semKey),
+        semKey,
+        instructors: [...new Set((info?.[1] ?? []).flatMap(instructors))],
+        counts,
+      });
+    }
+  }
+  offerings.sort((a, x) => a.code.localeCompare(x.code, "en", { numeric: true }) || x.semKey.localeCompare(a.semKey));
+  const semKeys = [...new Set(offerings.map((o) => o.semKey))].sort().reverse();
+
+  const list = [...courses.values()].sort((a, x) => a.code.localeCompare(x.code, "en", { numeric: true }));
+  const updated = b.scraped.slice(0, 10);
+  const meta = {
+    semester: semLabel(`${b.current.year}-${b.current.semester}`),
+    updated,
+    sources: ["Running Courses", "Grading Statistics", "Pre-registration criteria", "Course Information", ...(matched ? ["prerequisite sheet"] : [])],
+    preregSemester: b.prereg?.semester ? semLabel(b.prereg.semester) : null,
+  };
+  await fs.mkdir(P.out, { recursive: true });
+  await fs.writeFile(path.join(P.out, "catalog.json"), JSON.stringify({ meta, courses: list }));
+  await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated, semesters: semKeys.map(semLabel) }, offerings }));
+  console.log(
+    `catalog: ${list.length} courses for ${meta.semester}; ${list.filter((c) => c.credits).length} with credits, ${list.reduce((n, c) => n + c.sections.length, 0)} sections, ${list.filter((c) => c.prereg).length} with pre-registration criteria`,
+  );
+  console.log(`grades: ${offerings.length} course-semesters across ${semKeys.length} semesters (${semKeys.map(semLabel).join(", ")})`);
+}
+
+main().catch((e) => {
+  console.error(e.message ?? e);
+  process.exit(1);
+});
