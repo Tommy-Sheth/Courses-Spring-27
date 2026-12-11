@@ -86,7 +86,7 @@ export function ProfessorsView({ data, prof }: { data: Data; prof?: string }) {
               ) : (
                 <>
                   <p className="stat">
-                    <b>{fmtMean(meanGrade(overall))}</b> mean grade point over {letterTotal(overall)} grades in {p.offerings.length} course-semesters
+                    <b>{fmtMean(meanGrade(overall))}</b> mean grade point over {letterTotal(overall)} grades in {p.offerings.length} {p.offerings.length === 1 ? "course-semester" : "course-semesters"}
                   </p>
                   <GradeStrip counts={overall} size="large" label="All courses" />
                   {byCourse.map(({ code, offs, counts }) => (

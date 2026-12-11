@@ -47,7 +47,7 @@ function instructors(raw) {
 const MEETING = /(Mon|Tue|Wed|Thu|Fri|Sat) (\S+) (\d\d:\d\d) (\d\d:\d\d)(?: @(.*?))?(?=,(?:Mon|Tue|Wed|Thu|Fri|Sat) |$)/g;
 function meetings(str) {
   const out = [];
-  for (const m of String(str ?? "").matchAll(MEETING)) out.push({ day: m[1], slot: m[2], start: m[3], end: m[4], ...(m[5] ? { venue: clean(m[5]) } : {}) });
+  for (const m of String(str ?? "").matchAll(MEETING)) out.push({ day: m[1], slot: m[2], start: m[3], end: m[4], ...(clean(m[5]).replace(/^[^:]*:\s*/, "") ? { venue: clean(m[5]).replace(/^[^:]*:\s*/, "") } : {}) });
   return out;
 }
 const slotsFromLabel = (label) => {
