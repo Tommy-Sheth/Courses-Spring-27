@@ -92,7 +92,7 @@ export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan
             ref={searchRef}
             className="search"
             type="search"
-            placeholder="Search a code, course name or professor ( / )"
+            placeholder="Search code, course or professor"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search courses"

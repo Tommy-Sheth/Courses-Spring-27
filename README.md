@@ -18,13 +18,18 @@ A personal planning tool for Spring 2027, built on data from ASC
 
 ## Run it
 
+Needs Node.js 18.18 or newer.
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+# put the ASC bundle at data/asc/asc-courses-bundle.json (see "Refreshing the data")
+npm run build:data   # writes public/data/catalog.json and grades.json
+npm run dev          # http://localhost:3000
 ```
 
 `npm run build` writes a static copy to `out/` that you can open with any static server
-(`npx serve out`).
+(`npm start` runs `npx serve out`). Run `npm run build:data` first: without the data files the
+site shows an error asking for them.
 
 ## Refreshing the data
 
