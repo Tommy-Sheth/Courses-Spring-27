@@ -13,9 +13,6 @@ A personal planning tool for Spring 2027, built on data from ASC
   drawn on the institute week (8:00 to 18:00). Clashes are hatched in red. Click a free slot to list the
   courses that run in it. Copy the list for ASC, download it as CSV, or share it as a link.
 
-> ASC states that its data may not be republished without written permission from the Director,
-> IIT Bombay. Keep this repository and anything built from it private.
-
 ## Run it
 
 Needs Node.js 18.18 or newer.
@@ -31,6 +28,18 @@ npm run dev          # http://localhost:3000
 (`npm start` runs `npx serve out`). Run `npm run build:data` first: without the data files the
 site shows an error asking for them.
 
+## Publish on GitHub Pages
+
+Every push to `main` builds the site and publishes it at
+https://tommy-sheth.github.io/Courses-Spring-27/ (`.github/workflows/pages.yml`).
+
+1. Once: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Commit the site data: run `npm run build:data`, then commit `public/data/catalog.json` and
+   `public/data/grades.json`. The build stops with an error if `catalog.json` is missing.
+3. Push to `main`. The Actions tab shows the build; the site updates a minute or two later.
+
+To refresh the data later, repeat step 2 and push.
+
 ## Refreshing the data
 
 1. Log in to ASC in your browser, open the console (F12) and paste `scripts/scrape-asc.browser.js`.
@@ -38,6 +47,7 @@ site shows an error asking for them.
    It downloads `asc-courses-bundle.json` when done, in about 20 minutes for 9 semesters.
 2. Put that file in `data/asc/`.
 3. Run `npm run build:data`. It writes `public/data/catalog.json` and `public/data/grades.json`.
+   Commit both files and push to update the website.
 
 `data/source/Prerequisite.xlsx` adds prerequisites and equivalent courses where it has them.
 

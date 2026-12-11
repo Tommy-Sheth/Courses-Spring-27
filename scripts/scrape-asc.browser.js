@@ -7,8 +7,7 @@
  * 4. Wait (about 20 minutes for 9 semesters). Progress prints in the console.
  * 5. asc-courses-bundle.json downloads. Put it in data/asc/ and run:  npm run build:data
  *
- * It only reads pages you can already see on ASC. Keep the output private:
- * ASC data may not be republished without permission from the Director, IIT Bombay.
+ * It only reads pages you can already see on ASC.
  */
 (async () => {
   const CURRENT = { year: 2026, semester: 2 }; // academic year 2026-27, semester 2 = Spring 2027
