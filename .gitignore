@@ -4,3 +4,6 @@ out
 .env*.local
 npm-debug.log*
 *.tsbuildinfo
+
+# raw ASC export (only public/data/*.json is needed for the site)
+data/asc/
