@@ -37,6 +37,10 @@ jobs:
             exit 1
           fi
 
+      # Stops the deploy if the data contains roll numbers, emails, phone numbers or small-class grades.
+      - name: Privacy check
+        run: npm run check:privacy
+
       - id: pages
         uses: actions/configure-pages@v5
 

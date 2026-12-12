@@ -3,10 +3,15 @@
  * build-data.mjs — turns the ASC bundle into the two files the site loads.
  *
  *   input   data/asc/asc-courses-bundle.json   (made by scripts/scrape-asc.browser.js)
+ *           data/asc/prereg-portal.json        (optional, made by scripts/scrape-prereg.browser.js)
  *           data/asc/credits.json              (optional: { "CS213": "6", … })
  *           data/source/Prerequisite.xlsx      (optional: prerequisites, equivalents, consent)
  *   output  public/data/catalog.json           running courses for the planning semester
  *           public/data/grades.json            grading statistics, one entry per course × semester
+ *           public/data/prereg.json            pre-registration rounds, seats and eligibility rules
+ *
+ *   Privacy: grade counts of classes with fewer than MIN_CLASS students are left out (they would show
+ *   individual students' grades), and scripts/check-privacy.mjs runs on the output before it is kept.
  *
  *   npm run build:data
  */
@@ -19,6 +24,7 @@ const XLSX = XLSXModule.readFile ? XLSXModule : XLSXModule.default;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const P = {
   bundle: path.join(ROOT, "data/asc/asc-courses-bundle.json"),
+  portal: path.join(ROOT, "data/asc/prereg-portal.json"),
   credits: path.join(ROOT, "data/asc/credits.json"),
   prereq: path.join(ROOT, "data/source/Prerequisite.xlsx"),
   out: path.join(ROOT, "public/data"),
@@ -31,16 +37,23 @@ const prettyCode = (c) => {
   return m ? `${m[1]} ${m[2]}` : s;
 };
 const SEM = { 1: "Autumn", 2: "Spring", 3: "Summer" };
+/** Smallest class whose grade distribution is published. */
+const MIN_CLASS = 5;
+const LETTERS = ["AP", "AA", "AB", "BB", "BC", "CC", "CD", "DD", "FR", "FF"];
 const semLabel = (key) => {
   const [y, s] = key.split("-").map(Number);
   return `${SEM[s] ?? "Term " + s} ${s === 1 ? y : y + 1}`;
 };
 
-/** "I - A B, I - C D" → ["A B", "C D"]  (ASC prefixes each name with its role) */
+/**
+ * ASC prefixes each name with a role letter and often writes the names back to back:
+ * "A - Rohit GuptaI - Rohit Nanavati" → ["Rohit Gupta", "Rohit Nanavati"]. Older pages use commas.
+ */
 function instructors(raw) {
   return clean(raw)
+    .replace(/([a-z.)\]])\s?([A-Z]) - /g, "$1\n$2 - ")
     .split(/\s*,\s*(?=[A-Z]{1,3}\s*-\s)|\n/)
-    .map((s) => s.replace(/^[A-Z]{1,3}\s*-\s*/, "").replace(/^(prof\.?|dr\.?)\s+/i, "").trim())
+    .map((s) => s.replace(/^(?:[A-Z]{1,3}\s*-\s*)+/, "").replace(/^(prof\.?|dr\.?)\s+/i, "").trim())
     .filter((s) => s.length > 1 && !/^(tba|na|-)$/i.test(s));
 }
 
@@ -81,6 +94,68 @@ function readPrereqSheet(file) {
     map.set(code, rec);
   }
   return map;
+}
+
+// ---- pre-registration portal (course columns only; see scripts/scrape-prereg.browser.js)
+const isProgram = (s) => /^(B\.|M\.|Ph\.D|Dual Degree|IDDDP|DDDP|MBA|EMBA|Integrated|Master|Preparatory|Visiting|Early Induction|P\.G\.D)/.test(s);
+/** "B.Tech. · Engineering Physics · batch 2024" → { program, dept, batch } (each optional) */
+function who(line) {
+  const out = {};
+  for (const part of line.split(" · ").map((x) => x.trim()).filter(Boolean)) {
+    const m = part.match(/^batch (\d{4})$/);
+    if (m) out.batch = m[1];
+    else if (isProgram(part)) out.program = part;
+    else out.dept = part;
+  }
+  return out;
+}
+/** High-demand "Who can apply" text → { mode: "all" | "only" | "except", match: [...], section? }[] */
+function whoRules(text) {
+  const t = String(text).split("\n").map((x) => clean(x)).filter(Boolean);
+  const rules = [];
+  let cur = null;
+  for (const line of t) {
+    const m = line.match(/^(?:Section (\S+): )?(Only|Everyone except):?\s*(.*)$/);
+    if (line === "Everyone") rules.push((cur = { mode: "all", match: [] }));
+    else if (m) {
+      cur = { mode: m[2] === "Only" ? "only" : "except", match: [], ...(m[1] ? { section: m[1] } : {}) };
+      rules.push(cur);
+      if (m[3]) cur.match.push(who(m[3]));
+    } else if (cur) cur.match.push(who(line));
+  }
+  // drop exact duplicates ASC sometimes lists twice
+  for (const r of rules) r.match = [...new Map(r.match.map((x) => [JSON.stringify(x), x])).values()];
+  return rules.length ? rules : [{ mode: "all", match: [] }];
+}
+const list = (s) => (s === "All" || s === "ALL" || !s ? [] : s.split(", ").map((x) => x.trim()).filter(Boolean));
+function preregFromPortal(portal) {
+  const name = (s) => clean(s.replace(/&#8203;|\u200b/g, ""));
+  const closes = portal.hd[0]?.[4] ?? portal.closes ?? null;
+  const round = portal.round ?? "2026-2";
+  const groups = [
+    {
+      id: "high-demand",
+      name: "High-demand courses",
+      how: "apply",
+      courses: portal.hd.map(([code, n, whoText, seats]) => ({ code: prettyCode(code), name: name(n), seats: Number(seats) || null, who: whoRules(whoText) })),
+    },
+    ...portal.groups.map(([g, list2]) => ({
+      id: g.toLowerCase(),
+      name: g,
+      how: "rank",
+      courses: list2.map(([code, n, seats, rules]) => ({
+        code: prettyCode(code),
+        name: name(n),
+        seats: Number(seats) || null,
+        rules: rules.map((r) => {
+          const [allow, batch, dept, prog, standing, cpi, gseats] = r.split(" | ");
+          const [lo, hi] = cpi.split(/\s*[–-]\s*/).map(Number);
+          return { allow: allow === "Allow", batches: list(batch), depts: list(dept), programs: list(prog), standing: list(standing).map(Number), cpi: [lo, hi], seats: Number(gseats) || null };
+        }),
+      })),
+    })),
+  ];
+  return { meta: { round, semester: semLabel(round), closes }, groups };
 }
 
 async function readJson(file, fallback) {
@@ -135,10 +210,14 @@ async function main() {
     if (!course.sections.some((s) => key(s) === key(sec))) course.sections.push(sec);
   }
 
-  // ---- pre-registration criteria
-  for (const p of b.prereg?.courses ?? []) {
-    const c = courses.get(prettyCode(p.code));
-    if (c) c.prereg = { category: p.category, maxCourse: p.maxCourse, rules: p.rules };
+  // ---- pre-registration: the portal's rounds when we have them, else the older criteria page
+  const portal = await readJson(P.portal, null);
+  const prereg = portal ? preregFromPortal(portal) : null;
+  if (!prereg) {
+    for (const p of b.prereg?.courses ?? []) {
+      const c = courses.get(prettyCode(p.code));
+      if (c) c.prereg = { category: p.category, maxCourse: p.maxCourse, rules: p.rules };
+    }
   }
 
   // ---- prerequisites sheet, then credits from ASC (ASC wins)
@@ -166,16 +245,23 @@ async function main() {
 
   // ---- grading statistics
   const offerings = [];
+  let hidden = 0;
   for (const [semKey, byCode] of Object.entries(b.grades)) {
     for (const [rawCode, counts] of Object.entries(byCode)) {
       const info = b.past[semKey]?.[rawCode];
+      const total = Object.values(counts).reduce((s, n) => s + n, 0);
+      const letters = LETTERS.reduce((s, g) => s + (counts[g] ?? 0), 0);
+      const small = total < MIN_CLASS || (letters > 0 && letters < MIN_CLASS);
+      if (small) hidden++;
       offerings.push({
         code: prettyCode(rawCode),
         ...(info?.[0] ? { name: clean(info[0]) } : {}),
         semester: semLabel(semKey),
         semKey,
         instructors: [...new Set((info?.[1] ?? []).flatMap(instructors))],
-        counts,
+        // a class this small would reveal individual grades: keep that it ran and who taught it, not the counts
+        counts: small ? {} : counts,
+        ...(small ? { small: true } : {}),
       });
     }
   }
@@ -188,15 +274,21 @@ async function main() {
     semester: semLabel(`${b.current.year}-${b.current.semester}`),
     updated,
     sources: ["Running Courses", "Grading Statistics", "Pre-registration criteria", "Course Information", ...(matched ? ["prerequisite sheet"] : [])],
-    preregSemester: b.prereg?.semester ? semLabel(b.prereg.semester) : null,
+    preregSemester: prereg ? prereg.meta.semester : b.prereg?.semester ? semLabel(b.prereg.semester) : null,
   };
   await fs.mkdir(P.out, { recursive: true });
   await fs.writeFile(path.join(P.out, "catalog.json"), JSON.stringify({ meta, courses: list }));
-  await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated, semesters: semKeys.map(semLabel) }, offerings }));
+  await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated, semesters: semKeys.map(semLabel), minClass: MIN_CLASS }, offerings }));
+  if (prereg) {
+    prereg.meta.updated = portal.updated ?? updated;
+    await fs.writeFile(path.join(P.out, "prereg.json"), JSON.stringify(prereg));
+    console.log(`prereg: ${prereg.groups.map((g) => `${g.courses.length} ${g.name}`).join(", ")} (${prereg.meta.semester}, closes ${prereg.meta.closes})`);
+  }
   console.log(
     `catalog: ${list.length} courses for ${meta.semester}; ${list.filter((c) => c.credits).length} with credits, ${list.reduce((n, c) => n + c.sections.length, 0)} sections, ${list.filter((c) => c.prereg).length} with pre-registration criteria`,
   );
-  console.log(`grades: ${offerings.length} course-semesters across ${semKeys.length} semesters (${semKeys.map(semLabel).join(", ")})`);
+  console.log(`grades: ${offerings.length} course-semesters across ${semKeys.length} semesters (${semKeys.map(semLabel).join(", ")}); ${hidden} classes under ${MIN_CLASS} students have no counts`);
+  await import("./check-privacy.mjs").then((m) => m.checkPrivacy(P.out));
 }
 
 main().catch((e) => {

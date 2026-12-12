@@ -7,7 +7,8 @@
  * 4. Wait (about 20 minutes for 9 semesters). Progress prints in the console.
  * 5. asc-courses-bundle.json downloads. Put it in data/asc/ and run:  npm run build:data
  *
- * It only reads pages you can already see on ASC.
+ * It only reads pages you can already see on ASC, and it saves course data only: no names,
+ * roll numbers or grades of any student (section roll lists are skipped on purpose).
  */
 (async () => {
   const CURRENT = { year: 2026, semester: 2 }; // academic year 2026-27, semester 2 = Spring 2027
@@ -62,7 +63,8 @@
         }
         const sl = parseSlot(td[8].innerText);
         const r = [...td[11].querySelectorAll("tr")].map((x) => [...x.children].map((c) => T(c.innerText))).filter((x) => x.length === 6 && x[0] !== "Course Code").map((x) => x.slice(1));
-        rows.push({ ...base, ct: T(td[4].innerText), cat: T(td[5].innerText), v: T(td[7].innerText), sl: sl.label, ses: sl.ses, div: T(td[9].innerText), lim: T(td[10].innerText), r, dd: T(td[12]?.innerText || "").replace(/^View Section Detail for Course \S+ \S+\s*/, "") });
+        // td[12] ("View Section Detail") lists students' roll numbers per section: never read it
+        rows.push({ ...base, ct: T(td[4].innerText), cat: T(td[5].innerText), v: T(td[7].innerText), sl: sl.label, ses: sl.ses, div: T(td[9].innerText), lim: T(td[10].innerText), r, dd: "" });
       }
     });
     return rows;
