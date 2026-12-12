@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/atkinson-hyperlegible-next/400.css";
+import "@fontsource/atkinson-hyperlegible-next/600.css";
+import "@fontsource/atkinson-hyperlegible-next/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Course Finder, IIT Bombay",
-  description: "Running courses, past grading by semester and professor, and a pre-registration planner on the institute slot grid.",
+  description: "Running courses, pre-registration criteria with an eligibility check, past grading by semester and professor, and a timetable planner on the institute slot grid.",
   robots: { index: false, follow: false },
 };
 
@@ -24,9 +27,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" />
       </head>
       <body>{children}</body>
     </html>
