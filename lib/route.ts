@@ -57,11 +57,19 @@ export function useHashQuery<T>(query: string, parse: (q: URLSearchParams) => T,
   const [state, setState] = useState<T>(() => parse(new URLSearchParams(query)));
   const written = useRef(query);
   useEffect(() => {
-    if (query === written.current) return;
-    written.current = query;
-    setState(parse(new URLSearchParams(query)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+    // Read the link whenever it changes from outside (a pasted link, Back, a link without filters).
+    // Compare with the hash itself, not the parsed route: "#/courses/X" and "#/courses" both have an empty query.
+    const tab = parseHash(base).tab;
+    const sync = () => {
+      if (parseHash(window.location.hash).tab !== tab) return;
+      const q = window.location.hash.split("?")[1] ?? "";
+      if (q === written.current) return;
+      written.current = q;
+      setState(parse(new URLSearchParams(q)));
+    };
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [parse, base]);
   const qs = useMemo(() => serialize(state).toString(), [state, serialize]);
   useEffect(() => {
     if (qs === written.current) return;
