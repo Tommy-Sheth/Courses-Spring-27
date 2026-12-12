@@ -31,3 +31,15 @@ export function mergeCounts(list: Record<string, number>[]) {
 export function fmtMean(m: number | null) {
   return m == null ? "–" : m.toFixed(2);
 }
+
+/** Share of letter grades that are FR or FF (fails), 0–1. null if nobody got a letter. */
+export function failRate(counts: Record<string, number>): number | null {
+  const n = letterTotal(counts);
+  return n ? ((counts.FR ?? 0) + (counts.FF ?? 0)) / n : null;
+}
+
+export function fmtPct(x: number | null) {
+  if (x == null) return "–";
+  const p = x * 100;
+  return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`;
+}

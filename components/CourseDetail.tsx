@@ -1,16 +1,19 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { Data } from "@/lib/data";
+import type { Data, PreregEntry } from "@/lib/data";
 import { profKey } from "@/lib/data";
-import { fmtMean, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import { failRate, fmtMean, fmtPct, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
 import type { usePlan } from "@/lib/plan";
+import { courseVerdict, type useProfile } from "@/lib/profile";
 import { href } from "@/lib/route";
 import { sectionSessions, slotLabel } from "@/lib/slots";
-import type { Course } from "@/lib/types";
+import type { Course, Offering, RoundRule, WhoMatch, WhoRule } from "@/lib/types";
+import { EligBox } from "./Elig";
 import { GradeBars, GradeStrip } from "./GradeStrip";
 import { WeekGrid } from "./WeekGrid";
 
 type Plan = ReturnType<typeof usePlan>;
+type ProfileApi = ReturnType<typeof useProfile>;
 
 export function sectionName(c: Course, i: number) {
   const s = c.sections[i];
@@ -19,7 +22,7 @@ export function sectionName(c: Course, i: number) {
   return `${s.division ? s.division + ": " : ""}slot ${slotLabel(s.slots)}, ${who}`;
 }
 
-function Names({ names }: { names: string[] }) {
+export function Names({ names }: { names: string[] }) {
   if (!names.length) return <>Not listed</>;
   return (
     <>
@@ -33,14 +36,194 @@ function Names({ names }: { names: string[] }) {
   );
 }
 
-export function CourseDetail({ course, data, plan, onClose }: { course: Course; data: Data; plan: Plan; onClose: () => void }) {
+/** Course codes inside free text become links when the course runs this semester. */
+export function CodeText({ text, data, link }: { text: string; data: Data; link: (code: string) => string }) {
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\b([A-Z]{2,4})\s?(\d{3,4}[A-Z]?)\b/g)) {
+    const code = `${m[1]} ${m[2]}`;
+    parts.push(text.slice(last, m.index));
+    parts.push(
+      data.byCode.has(code) ? (
+        <a key={m.index} href={link(code)}>
+          {m[0]}
+        </a>
+      ) : (
+        <b key={m.index}>{m[0]}</b>
+      ),
+    );
+    last = (m.index ?? 0) + m[0].length;
+  }
+  parts.push(text.slice(last));
+  return <>{parts}</>;
+}
+
+const whoLine = (m: WhoMatch) => [m.program, m.dept, m.batch && `batch ${m.batch}`].filter(Boolean).join(", ");
+export function whoText(rules: WhoRule[]) {
+  return rules.map((r) => {
+    const sec = r.section ? `Section ${r.section}: ` : "";
+    if (r.mode === "all") return `${sec}Everyone`;
+    return `${sec}${r.mode === "only" ? "Only" : "Everyone except"}: ${r.match.map(whoLine).join("; ")}`;
+  });
+}
+const all = (xs: (string | number)[]) => (xs.length ? xs.join(", ") : "All");
+
+export function RulesTable({ rules }: { rules: RoundRule[] }) {
+  return (
+    <div className="scrollx">
+      <table className="mini">
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Batch</th>
+            <th>Department</th>
+            <th>Programme</th>
+            <th>Standing</th>
+            <th>CPI</th>
+            <th>Seats</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rules.map((r, i) => (
+            <tr key={i} className={r.allow ? "" : "deny"}>
+              <td>{r.allow ? "Allow" : "Deny"}</td>
+              <td>{all(r.batches)}</td>
+              <td>{all(r.depts)}</td>
+              <td>{all(r.programs)}</td>
+              <td>{all(r.standing)}</td>
+              <td>{r.cpi[0] <= 0 && r.cpi[1] >= 10 ? "Any" : `${r.cpi[0]}–${r.cpi[1]}`}</td>
+              <td>{r.seats ?? "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PortalBlock({ entries, data }: { entries: PreregEntry[]; data: Data }) {
+  const meta = data.prereg?.meta;
+  return (
+    <>
+      {entries.map(({ group, course }) => (
+        <div key={group.id} className="portal">
+          <h4>
+            Pre-registration{meta ? `, ${meta.semester}` : ""}: {group.name}
+          </h4>
+          <p className="muted portal__facts">
+            {course.seats ? `${course.seats} seats. ` : ""}
+            {group.how === "apply" ? "Apply on ASC" : "Rank it among your preferences on ASC"}
+            {meta?.closes ? ` before ${meta.closes}.` : "."}{" "}
+            <a href={href({ tab: "prereg", query: new URLSearchParams({ g: group.id, q: course.code }).toString() })}>Open in Pre-registration</a>
+          </p>
+          {course.who && (
+            <ul className="links">
+              {whoText(course.who).map((t, i) => (
+                <li key={i}>{t}</li>
+              ))}
+            </ul>
+          )}
+          {course.rules && <RulesTable rules={course.rules} />}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Each current professor's past runs of this course. Grade counts are for the whole course that semester. */
+function ByProfessor({ course, offerings }: { course: Course; offerings: Offering[] }) {
+  const rows = useMemo(() => {
+    const now = new Map<string, { name: string; secs: string[] }>();
+    for (const s of course.sections) {
+      for (const n of s.instructors) {
+        const k = profKey(n);
+        const r = now.get(k) ?? { name: n, secs: [] };
+        r.secs.push(s.division || (course.sections.length > 1 ? `slot ${slotLabel(s.slots)}` : ""));
+        now.set(k, r);
+      }
+    }
+    return [...now.entries()].map(([k, r]) => {
+      const mine = offerings.filter((o) => o.instructors.some((n) => profKey(n) === k));
+      const graded = mine.filter((o) => !o.small);
+      const counts = mergeCounts(graded.map((o) => o.counts));
+      return { key: k, name: r.name, secs: r.secs.filter(Boolean), runs: mine.length, alone: mine.filter((o) => o.instructors.length === 1).length, students: letterTotal(counts), mean: meanGrade(counts), fail: failRate(counts), hidden: mine.length - graded.length };
+    });
+  }, [course, offerings]);
+  if (!rows.length) return null;
+  return (
+    <>
+      <h4>This semester&apos;s professors, on this course before</h4>
+      <div className="scrollx">
+        <table className="mini mini--num">
+          <thead>
+            <tr>
+              <th>Professor</th>
+              <th>Semesters</th>
+              <th>Students</th>
+              <th>Mean</th>
+              <th>Fail</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td>
+                  <a href={href({ tab: "professors", prof: r.key })}>{r.name}</a>
+                  {r.secs.length > 0 && <small className="muted"> ({r.secs.join(", ")})</small>}
+                </td>
+                {r.runs ? (
+                  <>
+                    <td>
+                      {r.runs}
+                      {r.runs > r.alone && <small className="muted"> ({r.runs - r.alone} shared)</small>}
+                    </td>
+                    <td>{r.students || "–"}</td>
+                    <td>{fmtMean(r.mean)}</td>
+                    <td>{fmtPct(r.fail)}</td>
+                  </>
+                ) : (
+                  <td colSpan={4} className="muted">
+                    First time on this course since Autumn 2022
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="fine">ASC publishes grades per course, not per section, so a shared semester counts every section that ran.</p>
+    </>
+  );
+}
+
+export function CourseDetail({
+  course,
+  data,
+  plan,
+  profile,
+  onDetails,
+  link,
+  onClose,
+}: {
+  course: Course;
+  data: Data;
+  plan: Plan;
+  profile: ProfileApi;
+  onDetails: () => void;
+  link: (code: string) => string;
+  onClose: () => void;
+}) {
   const offerings = useMemo(() => data.offeringsByCode.get(course.code) ?? [], [data, course.code]);
-  const all = useMemo(() => mergeCounts(offerings.map((o) => o.counts)), [offerings]);
+  const graded = useMemo(() => offerings.filter((o) => !o.small), [offerings]);
+  const combined = useMemo(() => mergeCounts(graded.map((o) => o.counts)), [graded]);
   const [view, setView] = useState<"semester" | "combined">("semester");
   const inPlan = plan.plan.find((p) => p.code === course.code);
   const [pick, setPick] = useState(inPlan?.section ?? 0);
   const sec = course.sections[pick] ?? course.sections[0];
   const blocks = sec ? sectionSessions(sec).map((s) => ({ ...s, id: course.code, title: course.code, sub: s.slot, color: "var(--accent)" })) : [];
+  const verdict = useMemo(() => courseVerdict(course.code, data, profile.profile), [course.code, data, profile.profile]);
+  const portal = data.preregByCode.get(course.code) ?? [];
+  const minClass = data.grades.meta.minClass ?? 5;
 
   return (
     <article className="detail" aria-labelledby="detail-title">
@@ -98,7 +281,7 @@ export function CourseDetail({ course, data, plan, onClose }: { course: Course; 
               {sec.venue && (
                 <>
                   <dt>Venue</dt>
-                  <dd>{sec.venue}</dd>
+                  <dd>{sec.venue.replace(/^Class Room\s*:\s*/i, "")}</dd>
                 </>
               )}
               {sec.limit ? (
@@ -114,87 +297,51 @@ export function CourseDetail({ course, data, plan, onClose }: { course: Course; 
       </section>
 
       <section className="detail__block">
-        <div className="detail__row">
-          <h3>Grading history</h3>
-          {offerings.length > 1 && (
-            <div className="seg" role="group" aria-label="Grading view">
-              <button type="button" aria-pressed={view === "semester"} onClick={() => setView("semester")}>
-                By semester
-              </button>
-              <button type="button" aria-pressed={view === "combined"} onClick={() => setView("combined")}>
-                All combined
-              </button>
-            </div>
-          )}
-        </div>
-        {offerings.length === 0 ? (
-          <p className="muted">No grading statistics on record for {course.code} since Autumn 2022.</p>
-        ) : view === "combined" ? (
-          <>
-            <p className="stat">
-              <b>{fmtMean(meanGrade(all))}</b> mean grade point across {letterTotal(all)} students in {offerings.length} semester{offerings.length > 1 ? "s" : ""}
-            </p>
-            <GradeBars counts={all} />
-          </>
-        ) : (
-          <ol className="history">
-            {offerings.map((o) => (
-              <li key={o.semKey}>
-                <div className="history__top">
-                  <b>{o.semester}</b>
-                  <span className="history__mean">{fmtMean(meanGrade(o.counts))}</span>
-                </div>
-                <GradeStrip counts={o.counts} size="large" label={o.semester} />
-                <div className="history__meta">
-                  <span>{o.instructors.length ? <Names names={o.instructors} /> : "Instructor not recorded"}</span>
-                  <span>{letterTotal(o.counts)} students</span>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <h3>Can I take it?</h3>
+        <EligBox v={verdict} has={profile.has} onDetails={onDetails} />
+        {(course.prerequisites || course.equivalents || course.instructorConsent || course.remarks) && (
+          <dl className="kv">
+            {course.prerequisites && (
+              <>
+                <dt>Prerequisites</dt>
+                <dd>
+                  <CodeText text={course.prerequisites} data={data} link={link} />
+                </dd>
+              </>
+            )}
+            {course.equivalents && (
+              <>
+                <dt>Equivalent to</dt>
+                <dd>
+                  <CodeText text={course.equivalents} data={data} link={link} />
+                </dd>
+              </>
+            )}
+            {course.instructorConsent && (
+              <>
+                <dt>Instructor consent</dt>
+                <dd>{course.instructorConsent}</dd>
+              </>
+            )}
+            {course.remarks && (
+              <>
+                <dt>Remarks</dt>
+                <dd>{course.remarks}</dd>
+              </>
+            )}
+          </dl>
         )}
-      </section>
-
-      {(course.prereg || course.restrictions?.length || course.prerequisites || course.equivalents || course.remarks || course.instructorConsent) && (
-        <section className="detail__block">
-          <h3>Eligibility</h3>
-          {(course.prerequisites || course.equivalents || course.instructorConsent || course.remarks) && (
-            <dl className="kv">
-              {course.prerequisites && (
-                <>
-                  <dt>Prerequisites</dt>
-                  <dd>{course.prerequisites}</dd>
-                </>
-              )}
-              {course.equivalents && (
-                <>
-                  <dt>Equivalent to</dt>
-                  <dd>{course.equivalents}</dd>
-                </>
-              )}
-              {course.instructorConsent && (
-                <>
-                  <dt>Instructor consent</dt>
-                  <dd>{course.instructorConsent}</dd>
-                </>
-              )}
-              {course.remarks && (
-                <>
-                  <dt>Remarks</dt>
-                  <dd>{course.remarks}</dd>
-                </>
-              )}
-            </dl>
-          )}
-          {course.restrictions && course.restrictions.length > 0 && (
-            <>
-              <h4>Who can register</h4>
+        {portal.length > 0 && <PortalBlock entries={portal} data={data} />}
+        {course.restrictions && course.restrictions.length > 0 && (
+          <details className="more">
+            <summary>Registration restrictions ({course.restrictions.length} rows)</summary>
+            <div className="scrollx">
               <table className="mini">
                 <thead>
                   <tr>
                     <th>Batch</th>
                     <th>Department</th>
-                    <th>Program</th>
+                    <th>Programme</th>
                     <th>Rule</th>
                   </tr>
                 </thead>
@@ -212,41 +359,62 @@ export function CourseDetail({ course, data, plan, onClose }: { course: Course; 
                   ))}
                 </tbody>
               </table>
-            </>
+            </div>
+          </details>
+        )}
+      </section>
+
+      <section className="detail__block">
+        <div className="detail__row">
+          <h3>Grading history</h3>
+          {graded.length > 1 && (
+            <div className="seg" role="group" aria-label="Grading view">
+              <button type="button" aria-pressed={view === "semester"} onClick={() => setView("semester")}>
+                By semester
+              </button>
+              <button type="button" aria-pressed={view === "combined"} onClick={() => setView("combined")}>
+                All combined
+              </button>
+            </div>
           )}
-          {course.prereg && (
-            <>
-              <h4>
-                Pre-registration criteria{data.catalog.meta.preregSemester ? ` (as posted for ${data.catalog.meta.preregSemester})` : ""}
-              </h4>
-              <table className="mini">
-                <thead>
-                  <tr>
-                    <th>Seats</th>
-                    <th>Batch</th>
-                    <th>Programs</th>
-                    <th>Year</th>
-                    <th>CPI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {course.prereg.rules.map((r, i) => (
-                    <tr key={i} className={r.allow === "Allow" ? "" : "deny"}>
-                      <td>{r.max ?? "–"}</td>
-                      <td>{r.batch}</td>
-                      <td>{r.programs.join(", ") || r.dept || "All"}</td>
-                      <td>{r.acad}</td>
-                      <td>
-                        {r.lo}–{r.hi}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
-        </section>
-      )}
+        </div>
+        {offerings.length === 0 ? (
+          <p className="muted">No grading statistics on record for {course.code} since Autumn 2022.</p>
+        ) : view === "combined" && graded.length > 1 ? (
+          <>
+            <p className="stat">
+              <b>{fmtMean(meanGrade(combined))}</b> mean grade point across {letterTotal(combined)} students in {graded.length} semesters, {fmtPct(failRate(combined))} FR or FF
+            </p>
+            <GradeBars counts={combined} />
+          </>
+        ) : (
+          <ol className="history">
+            {offerings.map((o) => (
+              <li key={o.semKey}>
+                <div className="history__top">
+                  <b>{o.semester}</b>
+                  <span className="history__mean">{o.small ? "" : fmtMean(meanGrade(o.counts))}</span>
+                </div>
+                {o.small ? (
+                  <p className="history__small">Fewer than {minClass} students: grades hidden for privacy</p>
+                ) : (
+                  <GradeStrip counts={o.counts} size="large" label={o.semester} />
+                )}
+                <div className="history__meta">
+                  <span>{o.instructors.length ? <Names names={o.instructors} /> : "Instructor not recorded"}</span>
+                  {!o.small && (
+                    <span>
+                      {letterTotal(o.counts)} students, {fmtPct(failRate(o.counts))} fail
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+        {offerings.length > 0 && <ByProfessor course={course} offerings={offerings} />}
+      </section>
     </article>
   );
 }
+
