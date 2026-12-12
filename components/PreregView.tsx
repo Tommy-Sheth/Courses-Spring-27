@@ -4,6 +4,7 @@ import type { Data, PreregEntry } from "@/lib/data";
 import { prefixOf } from "@/lib/data";
 import { NO_PFILTERS, parsePFilters, serializePFilters, type PFilters, type PSort } from "@/lib/filters";
 import { failRate, fmtMean, fmtPct, meanGrade, mergeCounts } from "@/lib/grades";
+import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { preregVerdict, type useProfile, type Verdict } from "@/lib/profile";
 import { href, useHashQuery } from "@/lib/route";
@@ -13,6 +14,7 @@ import type { Course } from "@/lib/types";
 import { CodeText, RulesTable, whoText } from "./CourseDetail";
 import { EligBadge } from "./Elig";
 import { GradeStrip } from "./GradeStrip";
+import { HideButton, hiddenDeptsText } from "./Hide";
 import { MultiPick } from "./MultiPick";
 
 type Plan = ReturnType<typeof usePlan>;
@@ -56,7 +58,24 @@ function left(ms: number) {
 
 const firstReason = (v: Verdict) => (v.checks.find((c) => c.status !== "yes") ?? v.checks[0])?.detail ?? "";
 
-export function PreregView({ data, plan, profile, shortlist, query, onDetails }: { data: Data; plan: Plan; profile: ProfileApi; shortlist: ShortlistApi; query: string; onDetails: () => void }) {
+export function PreregView({
+  data,
+  plan,
+  profile,
+  shortlist,
+  hide,
+  query,
+  onDetails,
+}: {
+  data: Data;
+  plan: Plan;
+  profile: ProfileApi;
+  shortlist: ShortlistApi;
+  hide: ReturnType<typeof useHidden>;
+  query: string;
+  onDetails: () => void;
+}) {
+  const [showHidden, setShowHidden] = useState(false);
   const [f, setF] = useHashQuery<PFilters>(query, parsePFilters, serializePFilters, "#/prereg");
   const set = useCallback((patch: Partial<PFilters>) => setF((x) => ({ ...x, ...patch })), [setF]);
   const [open, setOpen] = useState<string | null>(null);
@@ -88,7 +107,7 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
     return { list: [...m.keys()].sort(), counts: m };
   }, [entries, deptOf]);
 
-  const list = useMemo(() => {
+  const { list, hiddenHere } = useMemo(() => {
     const n = f.q.trim().toLowerCase();
     const nc = n.replace(/\s+/g, "");
     const out = entries.filter((e) => {
@@ -104,14 +123,16 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
       }
       return true;
     });
-    out.sort((a, b) => {
+    const shown = out.filter((e) => !hide.why(e.course.code, deptOf(e.course.code)));
+    const rows = showHidden ? out : shown;
+    rows.sort((a, b) => {
       if (f.sort === "name") return a.course.name.localeCompare(b.course.name);
       if (f.sort === "seats") return (b.course.seats ?? 0) - (a.course.seats ?? 0);
       if (f.sort === "mean") return (info.get(keyOf(b))!.mean ?? -1) - (info.get(keyOf(a))!.mean ?? -1);
       return a.course.code.localeCompare(b.course.code, "en", { numeric: true });
     });
-    return out;
-  }, [entries, f, info, deptOf, shortlist, fitsPlan]);
+    return { list: rows, hiddenHere: out.length - shown.length };
+  }, [entries, f, info, deptOf, shortlist, fitsPlan, hide, showHidden]);
 
   /* shortlist, in the portal's groups */
   const chosen = useMemo(
@@ -189,6 +210,16 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
           <input className="search" type="search" placeholder="Search code, course or professor" value={f.q} onChange={(e) => set({ q: e.target.value })} aria-label="Search pre-registration courses" />
           <div className="filters__row">
             <MultiPick label="Departments" allLabel="All departments" options={depts.list} value={f.depts} onChange={(d) => set({ depts: d })} counts={depts.counts} />
+            <MultiPick
+              label="Hidden departments"
+              allLabel="Hide departments"
+              options={[...new Set([...depts.list, ...hide.hidden.depts])].sort()}
+              value={hide.hidden.depts}
+              onChange={hide.setDepts}
+              counts={depts.counts}
+              summary={hiddenDeptsText}
+              tone="hide"
+            />
             <select value={f.sort} onChange={(e) => set({ sort: e.target.value as PSort })} aria-label="Sort">
               <option value="code">Sort by code</option>
               <option value="name">Sort by name</option>
@@ -214,6 +245,16 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
           <span>
             {list.length} of {entries.length} courses
           </span>
+          {hiddenHere > 0 && (
+            <button type="button" className="link" onClick={() => setShowHidden((x) => !x)} aria-pressed={showHidden}>
+              {showHidden ? `Leave out the ${hiddenHere} hidden` : `${hiddenHere} hidden: show`}
+            </button>
+          )}
+          {hide.any && (
+            <button type="button" className="link" onClick={hide.clear}>
+              Unhide all
+            </button>
+          )}
           {!profile.has && (
             <button type="button" className="link" onClick={onDetails}>
               Add your details to see what is open to you
@@ -227,7 +268,20 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
         </p>
 
         <ul className="prows" aria-label="Pre-registration courses">
-          {list.length === 0 && <li className="empty">Nothing matches. Try another round or fewer filters.</li>}
+          {list.length === 0 && (
+            <li className="empty">
+              {hiddenHere > 0 ? (
+                <>
+                  Only hidden courses match.{" "}
+                  <button type="button" className="link" onClick={() => setShowHidden(true)}>
+                    Show {hiddenHere === 1 ? "it" : `all ${hiddenHere}`}
+                  </button>
+                </>
+              ) : (
+                "Nothing matches. Try another round or fewer filters."
+              )}
+            </li>
+          )}
           {list.map((e) => {
             const k = keyOf(e);
             const i = info.get(k)!;
@@ -235,8 +289,10 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
             const inPlan = plan.has(e.course.code);
             const c = i.course;
             const isOpen = open === k;
+            const dept = deptOf(e.course.code);
+            const why = hide.why(e.course.code, dept);
             return (
-              <li key={k} className={`prow ${starred ? "prow--on" : ""}`}>
+              <li key={k} className={`prow ${starred ? "prow--on" : ""} ${why ? "row--hidden" : ""}`}>
                 <button
                   type="button"
                   className={`star ${starred ? "star--on" : ""}`}
@@ -300,6 +356,7 @@ export function PreregView({ data, plan, profile, shortlist, query, onDetails }:
                     </div>
                   )}
                 </div>
+                <HideButton code={e.course.code} hiddenBy={why} onHide={() => hide.hideCourse(e.course.code)} onShow={() => hide.showCourse(e.course.code, dept)} />
                 {c && (
                   <button
                     type="button"

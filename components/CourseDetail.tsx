@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { Data, PreregEntry } from "@/lib/data";
 import { profKey } from "@/lib/data";
 import { failRate, fmtMean, fmtPct, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile } from "@/lib/profile";
 import { href } from "@/lib/route";
@@ -196,11 +197,37 @@ function ByProfessor({ course, offerings }: { course: Course; offerings: Offerin
   );
 }
 
+/** Hide or bring back this course or its whole department. */
+function HideLine({ course, hide }: { course: Course; hide: ReturnType<typeof useHidden> }) {
+  const why = hide.why(course.code, course.dept);
+  const b = (text: string, on: () => void) => (
+    <button type="button" className="link" onClick={on}>
+      {text}
+    </button>
+  );
+  return (
+    <p className="detail__hide">
+      {why === "course" ? (
+        <>Hidden from your lists. {b("Show it again", () => hide.showCourse(course.code, course.dept))}</>
+      ) : why === "dept" ? (
+        <>
+          Hidden with the rest of {course.dept}. {b("Show this one", () => hide.showCourse(course.code, course.dept))} · {b(`Show all of ${course.dept}`, () => hide.showDept(course.dept))}
+        </>
+      ) : (
+        <>
+          {b("Hide this course", () => hide.hideCourse(course.code))} · {b(`Hide all ${course.dept} courses`, () => hide.hideDept(course.dept))}
+        </>
+      )}
+    </p>
+  );
+}
+
 export function CourseDetail({
   course,
   data,
   plan,
   profile,
+  hide,
   onDetails,
   link,
   onClose,
@@ -209,6 +236,7 @@ export function CourseDetail({
   data: Data;
   plan: Plan;
   profile: ProfileApi;
+  hide: ReturnType<typeof useHidden>;
   onDetails: () => void;
   link: (code: string) => string;
   onClose: () => void;
@@ -236,6 +264,7 @@ export function CourseDetail({
         <p className="detail__facts">
           {[course.dept, course.credits ? `${course.credits} credits` : null, course.type, course.category?.replace(/\.$/, "")].filter(Boolean).join(", ")}
         </p>
+        <HideLine course={course} hide={hide} />
       </header>
 
       <section className="detail__block">

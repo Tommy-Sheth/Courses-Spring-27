@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Data } from "@/lib/data";
 import { allInstructors, allSlots, courseLevel } from "@/lib/data";
 import { NO_FILTERS, anyFilter, parseFilters, serializeFilters, type Filters, type Sort } from "@/lib/filters";
 import { failRate, fmtMean, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile, type Verdict } from "@/lib/profile";
 import { useHashQuery } from "@/lib/route";
@@ -12,10 +13,12 @@ import type { Course } from "@/lib/types";
 import { CourseDetail } from "./CourseDetail";
 import { EligBadge } from "./Elig";
 import { GradeStrip } from "./GradeStrip";
+import { HideButton, hiddenDeptsText } from "./Hide";
 import { MultiPick } from "./MultiPick";
 
 type Plan = ReturnType<typeof usePlan>;
 type ProfileApi = ReturnType<typeof useProfile>;
+type HiddenApi = ReturnType<typeof useHidden>;
 
 const FAMILIES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "X"];
 const LABS = ["L1", "L2", "L3", "L4", "L5", "L6", "LX"];
@@ -23,7 +26,24 @@ const LABS = ["L1", "L2", "L3", "L4", "L5", "L6", "LX"];
 /** "L1" matches that lab slot exactly; "L" (older links) any lab; "2" any of 2A/2B/2C. */
 const famMatch = (fam: string, slot: string) => (fam.length > 1 && fam[0] === "L" ? slot === fam : slotFamily(slot) === fam);
 
-export function CoursesView({ data, plan, profile, code, query, onDetails }: { data: Data; plan: Plan; profile: ProfileApi; code?: string; query: string; onDetails: () => void }) {
+export function CoursesView({
+  data,
+  plan,
+  profile,
+  hide,
+  code,
+  query,
+  onDetails,
+}: {
+  data: Data;
+  plan: Plan;
+  profile: ProfileApi;
+  hide: HiddenApi;
+  code?: string;
+  query: string;
+  onDetails: () => void;
+}) {
+  const [showHidden, setShowHidden] = useState(false);
   const [f, setF, qs] = useHashQuery<Filters>(query, parseFilters, serializeFilters, "#/courses");
   const set = useCallback((patch: Partial<Filters>) => setF((x) => ({ ...x, ...patch })), [setF]);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -72,7 +92,7 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
     return { levels, types, cats, deptCount };
   }, [data]);
 
-  const list = useMemo(() => {
+  const { list, hiddenHere } = useMemo(() => {
     const needle = f.q.trim().toLowerCase();
     const compact = needle.replace(/\s+/g, "");
     const out = data.courses.filter((c) => {
@@ -93,16 +113,19 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
       }
       return true;
     });
+    const shown = out.filter((c) => !hide.why(c.code, c.dept));
+    const hiddenHere = out.length - shown.length;
+    const rows = showHidden ? out : shown;
     const s = (c: Course) => summary.get(c.code)!;
-    out.sort((a, b) => {
+    rows.sort((a, b) => {
       if (f.sort === "name") return a.name.localeCompare(b.name);
       if (f.sort === "mean") return (s(b).mean ?? -1) - (s(a).mean ?? -1);
       if (f.sort === "size") return s(b).size - s(a).size;
       if (f.sort === "fail") return (s(a).fail ?? 2) - (s(b).fail ?? 2);
       return a.code.localeCompare(b.code, "en", { numeric: true });
     });
-    return out;
-  }, [data, f, summary, planned, plan, verdicts]);
+    return { list: rows, hiddenHere };
+  }, [data, f, summary, planned, plan, verdicts, hide, showHidden]);
 
   const selected = code ? data.byCode.get(code) : undefined;
   const toggleFam = (x: string) => set({ fams: f.fams.includes(x) ? f.fams.filter((y) => y !== x) : [...f.fams, x] });
@@ -122,6 +145,16 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
           />
           <div className="filters__row">
             <MultiPick label="Departments" allLabel="All departments" options={data.depts} value={f.depts} onChange={(depts) => set({ depts })} counts={options.deptCount} />
+            <MultiPick
+              label="Hidden departments"
+              allLabel="Hide departments"
+              options={data.depts}
+              value={hide.hidden.depts}
+              onChange={hide.setDepts}
+              counts={options.deptCount}
+              summary={hiddenDeptsText}
+              tone="hide"
+            />
             <select value={f.level} onChange={(e) => set({ level: e.target.value })} aria-label="Level">
               <option value="">Any level</option>
               {options.levels.map((l) => (
@@ -195,6 +228,16 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
           <span>
             {list.length} of {data.courses.length} courses
           </span>
+          {hiddenHere > 0 && (
+            <button type="button" className="link" onClick={() => setShowHidden((x) => !x)} aria-pressed={showHidden}>
+              {showHidden ? `Leave out the ${hiddenHere} hidden` : `${hiddenHere} hidden: show`}
+            </button>
+          )}
+          {hide.any && (
+            <button type="button" className="link" onClick={hide.clear}>
+              Unhide all
+            </button>
+          )}
           {f.can && !profile.has && (
             <button type="button" className="link" onClick={onDetails}>
               Add your details to check eligibility
@@ -208,15 +251,29 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
         </p>
 
         <ul className="rows" aria-label="Courses">
-          {list.length === 0 && <li className="empty">No course matches these filters. Try removing a slot or a department.</li>}
+          {list.length === 0 && (
+            <li className="empty">
+              {hiddenHere > 0 ? (
+                <>
+                  Only hidden courses match.{" "}
+                  <button type="button" className="link" onClick={() => setShowHidden(true)}>
+                    Show {hiddenHere === 1 ? "it" : `all ${hiddenHere}`}
+                  </button>
+                </>
+              ) : (
+                "No course matches these filters. Try removing a slot or a department."
+              )}
+            </li>
+          )}
           {list.map((c) => {
             const s = summary.get(c.code)!;
             const inPlan = plan.has(c.code);
             const profs = allInstructors(c);
             const v = verdicts.get(c.code);
             const pre = data.preregByCode.get(c.code);
+            const why = hide.why(c.code, c.dept);
             return (
-              <li key={c.code} className={`row ${code === c.code ? "row--on" : ""}`}>
+              <li key={c.code} className={`row ${code === c.code ? "row--on" : ""} ${why ? "row--hidden" : ""}`}>
                 <a className="row__main" href={link(c.code)}>
                   <span className="row__code">
                     {c.code}
@@ -243,6 +300,7 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
                     <span className="row__mean">{s.mean != null ? fmtMean(s.mean) : ""}</span>
                   </span>
                 </a>
+                <HideButton code={c.code} hiddenBy={why} onHide={() => hide.hideCourse(c.code)} onShow={() => hide.showCourse(c.code, c.dept)} />
                 <button
                   type="button"
                   className={`add ${inPlan ? "add--on" : ""}`}
@@ -260,7 +318,7 @@ export function CoursesView({ data, plan, profile, code, query, onDetails }: { d
 
       {selected && (
         <aside className="courses__side">
-          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} profile={profile} onDetails={onDetails} link={link} onClose={() => (window.location.hash = link())} />
+          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} profile={profile} hide={hide} onDetails={onDetails} link={link} onClose={() => (window.location.hash = link())} />
         </aside>
       )}
     </div>

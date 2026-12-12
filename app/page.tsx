@@ -5,7 +5,9 @@ import { PlannerView } from "@/components/PlannerView";
 import { PreregView } from "@/components/PreregView";
 import { ProfessorsView } from "@/components/ProfessorsView";
 import { ProfileDrawer } from "@/components/ProfileDrawer";
+import { UndoToast } from "@/components/Hide";
 import { useData } from "@/lib/data";
+import { useHidden } from "@/lib/hidden";
 import { usePlan } from "@/lib/plan";
 import { useProfile } from "@/lib/profile";
 import { href, useRoute } from "@/lib/route";
@@ -36,6 +38,7 @@ export default function Page() {
   const plan = usePlan();
   const profile = useProfile();
   const shortlist = useShortlist();
+  const hide = useHidden();
   const [details, setDetails] = useState(false);
   const openDetails = () => setDetails(true);
   const { theme, flip } = useTheme();
@@ -84,12 +87,13 @@ export default function Page() {
       <main className="main">
         {error && <p className="empty">Couldn&apos;t load the course data ({error}). Run npm run build:data, then reload.</p>}
         {!data && !error && <p className="loading">Loading courses…</p>}
-        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
-        {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} query={route.query ?? ""} onDetails={openDetails} />}
+        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} hide={hide} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
+        {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} hide={hide} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "professors" && <ProfessorsView data={data} prof={route.prof} />}
         {data && route.tab === "planner" && <PlannerView data={data} plan={plan} hash={hash} />}
       </main>
 
+      <UndoToast last={hide.last} onDismiss={hide.dismiss} />
       {data && <ProfileDrawer data={data} profile={profile} open={details} onClose={() => setDetails(false)} />}
 
       {meta && data && (

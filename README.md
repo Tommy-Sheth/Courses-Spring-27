@@ -6,7 +6,9 @@ A personal planning tool for Spring 2027, built on data from ASC
 - **Courses**: every running course with its slot, professors, credits and divisions. Filter by several
   departments at once, level, type, category, slot or lab slot (L1–L6, LX), courses in pre-registration,
   courses that fit your plan, and courses you can take. Filters are kept in the link, so a filtered list
-  can be shared. Open a course to see whether you can take it and why, its grading semester by semester
+  can be shared. Hide courses or whole departments you are not interested in (the eye button on each
+  row, or "Hide departments"); they stay out of both lists until you show them again, with Undo and
+  "Unhide all" a click away. Open a course to see whether you can take it and why, its grading semester by semester
   with fail rates, and how this semester's professors graded it before.
 - **Pre-registration**: the current round as ASC posts it: high-demand courses (apply to each) and the
   HASMED and Minor rounds (rank your preferences), with seats, slots, past grading and the full criteria.
@@ -36,7 +38,7 @@ Where a detail is missing the answer is "Can't tell yet", with what to add. Alwa
 
 ## Privacy
 
-- **Your details, plan and shortlist never leave your browser.** They are kept in localStorage, are
+- **Your details, plan, shortlist and hidden courses never leave your browser.** They are kept in localStorage, are
   never put in a link, and the site has no server to send them to. The font is served from the site
   itself, so pages make no requests to anyone else. "Clear my details" removes them.
 - **No student data is published.** The scrapers read course-level pages only: section rosters, the
@@ -105,9 +107,10 @@ To refresh the data later, repeat step 2 and push.
 ```
 app/          page shell and styles
 components/   CoursesView, CourseDetail, PreregView, ProfessorsView, PlannerView, ProfileDrawer,
-              WeekGrid, MultiPick, Elig, GradeStrip
+              WeekGrid, MultiPick, Elig, Hide, GradeStrip
 lib/          data loading and indexes, eligibility checks (profile.ts), filters in the link,
-              slot grid and clash checks, grade maths, plan and shortlist storage, calendar and image export
+              slot grid and clash checks, grade maths, plan, shortlist and hidden-course storage,
+              calendar and image export
 scripts/      scrape-asc.browser.js and scrape-prereg.browser.js (run on ASC in your browser),
               build-data.mjs (ASC files → site data), check-privacy.mjs
 data/         ASC files (git-ignored), prerequisite sheet

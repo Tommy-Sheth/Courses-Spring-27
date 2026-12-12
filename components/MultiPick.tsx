@@ -9,6 +9,8 @@ export function MultiPick({
   value,
   onChange,
   counts,
+  summary,
+  tone,
 }: {
   label: string;
   allLabel: string;
@@ -16,6 +18,8 @@ export function MultiPick({
   value: string[];
   onChange: (v: string[]) => void;
   counts?: Map<string, number>;
+  summary?: (v: string[]) => string;
+  tone?: "hide";
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -39,12 +43,12 @@ export function MultiPick({
     return n ? options.filter((o) => o.toLowerCase().includes(n)) : options;
   }, [q, options]);
 
-  const text = value.length === 0 ? allLabel : value.length === 1 ? value[0] : `${value.length} ${label.toLowerCase()}`;
+  const text = summary ? summary(value) : value.length === 0 ? allLabel : value.length === 1 ? value[0] : `${value.length} ${label.toLowerCase()}`;
   const toggle = (o: string) => onChange(value.includes(o) ? value.filter((x) => x !== o) : [...value, o]);
 
   return (
     <div className="pick" ref={box}>
-      <button type="button" className={`pick__btn ${value.length ? "pick__btn--on" : ""}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((x) => !x)} aria-label={`${label}: ${text}`}>
+      <button type="button" className={`pick__btn ${value.length ? (tone === "hide" ? "pick__btn--hide" : "pick__btn--on") : ""}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((x) => !x)} aria-label={`${label}: ${text}`}>
         <span>{text}</span>
         <span aria-hidden>▾</span>
       </button>
@@ -52,7 +56,7 @@ export function MultiPick({
         <div className="pick__pop" id={id} role="group" aria-label={label}>
           <input className="search pick__search" type="search" placeholder={`Find ${label.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
           <div className="pick__bar">
-            <span>{value.length ? `${value.length} chosen` : "None chosen: showing all"}</span>
+            <span>{value.length ? `${value.length} ${tone === "hide" ? "hidden" : "chosen"}` : tone === "hide" ? "None hidden" : "None chosen: showing all"}</span>
             {value.length > 0 && (
               <button type="button" className="link" onClick={() => onChange([])}>
                 Clear
