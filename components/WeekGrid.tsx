@@ -1,5 +1,5 @@
 "use client";
-import { DAYS, DAY_END, DAY_START, GRID_SLOTS, fmtTime, overlaps, type PlacedSession } from "@/lib/slots";
+import { DAYS, DAY_END, DAY_START, GRID_SLOTS, LAB_SLOTS, fmtTime, overlaps, type PlacedSession, type SlotDef } from "@/lib/slots";
 
 export type Block = PlacedSession & { id: string; title: string; sub?: string; color: string; clash?: boolean };
 
@@ -8,11 +8,28 @@ const pct = (m: number) => ((m - DAY_START) / (DAY_END - DAY_START)) * 100;
 
 /**
  * The institute week on a real time axis (8:00–18:00). Background cells are the
- * official slots; free ones can be clicked to look for courses in that slot.
+ * official slots; lab slots (L1–L6, LX) overlap lectures, so they sit in a narrow
+ * lane at the right of each day. Free cells can be clicked to look for courses in that slot.
  */
 export function WeekGrid({ blocks, onSlot, compact = false }: { blocks: Block[]; onSlot?: (slot: string) => void; compact?: boolean }) {
+  const cell = (s: SlotDef, x: SlotDef["sessions"][number], dayBlocks: Block[], cls: string) => {
+    const taken = dayBlocks.some((b) => overlaps(b, x));
+    const style = { top: `${pct(x.start)}%`, height: `${pct(x.end) - pct(x.start)}%` };
+    const label = compact ? null : <span>{s.code}</span>;
+    const time = `${fmtTime(x.start)}–${fmtTime(x.end)}`;
+    return taken || !onSlot ? (
+      <span key={s.code} className={`week__slot ${cls}`} style={style} title={`Slot ${s.code}, ${time}`}>
+        {label}
+      </span>
+    ) : (
+      <button key={s.code} type="button" className={`week__slot week__slot--free ${cls}`} style={style} onClick={() => onSlot(s.code)} title={`Find courses in slot ${s.code} (${time})`}>
+        {label}
+      </button>
+    );
+  };
+
   return (
-    <div className={`week ${compact ? "week--compact" : ""}`}>
+    <div className={`week ${compact ? "week--compact" : "week--labs"}`}>
       <div className="week__head">
         <span />
         {DAYS.map((d) => (
@@ -34,19 +51,8 @@ export function WeekGrid({ blocks, onSlot, compact = false }: { blocks: Block[];
               {HOURS.slice(1, -1).map((h) => (
                 <span key={h} className="week__rule" style={{ top: `${pct(h)}%` }} />
               ))}
-              {GRID_SLOTS.flatMap((s) => s.sessions.filter((x) => x.day === di).map((x) => ({ s, x }))).map(({ s, x }) => {
-                const taken = dayBlocks.some((b) => overlaps(b, x));
-                const style = { top: `${pct(x.start)}%`, height: `${pct(x.end) - pct(x.start)}%` };
-                return taken || !onSlot ? (
-                  <span key={s.code} className="week__slot" style={style}>
-                    {!compact && s.code}
-                  </span>
-                ) : (
-                  <button key={s.code} type="button" className="week__slot week__slot--free" style={style} onClick={() => onSlot(s.code)} title={`Find courses in slot ${s.code}`}>
-                    {!compact && s.code}
-                  </button>
-                );
-              })}
+              {GRID_SLOTS.flatMap((s) => s.sessions.filter((x) => x.day === di).map((x) => cell(s, x, dayBlocks, "")))}
+              {!compact && LAB_SLOTS.flatMap((s) => s.sessions.filter((x) => x.day === di).map((x) => cell(s, x, dayBlocks, "week__lab")))}
               {dayBlocks.map((b, i) => (
                 <div
                   key={b.id + i}

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Data } from "@/lib/data";
 import { allInstructors, profKey } from "@/lib/data";
-import { fmtMean, meanGrade, mergeCounts } from "@/lib/grades";
+import { buildIcs, download, timetablePng, type ExportItem } from "@/lib/export";
+import { failRate, fmtMean, fmtPct, meanGrade, mergeCounts } from "@/lib/grades";
 import { planFromHash, planToParam, type usePlan } from "@/lib/plan";
 import { go, href } from "@/lib/route";
 import { overlaps, sectionSessions, sectionsClash, slotLabel } from "@/lib/slots";
@@ -17,6 +18,10 @@ const COLORS = ["#2E6FBF", "#1F8A70", "#8A5CC2", "#B9741A", "#B84A7A", "#3B7F9E"
 export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash: string }) {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [first, setFirst] = useState("2027-01-04");
+  const [last, setLast] = useState("2027-04-30");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const shared = useMemo(() => planFromHash(hash), [hash]);
 
   const items = useMemo(
@@ -85,6 +90,36 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
       setTimeout(() => setCopied(null), 1800);
     } catch {
       window.prompt("Copy this:", text);
+    }
+  };
+
+  const semester = data.catalog.meta.semester ?? "Semester";
+  const fileBase = `timetable-${semester.replace(/\s+/g, "-").toLowerCase()}`;
+  const exportItems = (): ExportItem[] =>
+    items.map((it) => ({ code: it.code, name: it.course.name, color: it.color, sessions: sectionSessions(it.sec), instructors: it.sec.instructors, slot: slotLabel(it.sec.slots) }));
+  const canShare = typeof navigator !== "undefined" && "share" in navigator && typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+
+  const saveIcs = () => {
+    setErr(null);
+    try {
+      const text = buildIcs(exportItems(), first, last, `${semester} timetable`);
+      download(new Blob([text], { type: "text/calendar;charset=utf-8" }), `${fileBase}.ics`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  };
+  const saveImage = async (share: boolean) => {
+    setErr(null);
+    setBusy(share ? "share" : "image");
+    try {
+      const blob = await timetablePng(exportItems(), `${semester} timetable`);
+      const file = new File([blob], `${fileBase}.png`, { type: "image/png" });
+      if (share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: `${semester} timetable` });
+      else download(blob, file.name);
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -159,7 +194,7 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
         ) : (
           <ol className="plan">
             {items.map((it, i) => {
-              const offs = data.offeringsByCode.get(it.code) ?? [];
+              const offs = (data.offeringsByCode.get(it.code) ?? []).filter((o) => !o.small);
               const counts = mergeCounts(offs.map((o) => o.counts));
               const clash = clashWith.get(it.code);
               return (
@@ -198,7 +233,7 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
                     )}
                     <div className="plan__grade">
                       <GradeStrip counts={counts} />
-                      <span>{offs.length ? `${fmtMean(meanGrade(counts))} mean over ${offs.length} sem` : ""}</span>
+                      <span>{offs.length ? `${fmtMean(meanGrade(counts))} mean, ${fmtPct(failRate(counts))} fail over ${offs.length} sem` : ""}</span>
                     </div>
                     {clash && <p className="warn">Clashes with {clash.join(", ")}</p>}
                   </div>
@@ -244,11 +279,42 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
           </div>
         )}
         <p className="fine">The list is in your priority order. Reorder with the arrows before you enter courses on ASC.</p>
+
+        {items.length > 0 && (
+          <div className="export">
+            <h3>Take it with you</h3>
+            <div className="export__dates">
+              <label className="field">
+                <span>First day of classes</span>
+                <input type="date" value={first} onChange={(e) => setFirst(e.target.value)} />
+              </label>
+              <label className="field">
+                <span>Last day of classes</span>
+                <input type="date" value={last} onChange={(e) => setLast(e.target.value)} />
+              </label>
+            </div>
+            <div className="actions">
+              <button type="button" className="btn" onClick={saveIcs}>
+                Add to calendar (.ics)
+              </button>
+              <button type="button" className="btn btn--quiet" onClick={() => saveImage(false)} disabled={!!busy}>
+                {busy === "image" ? "Drawing…" : "Save timetable image"}
+              </button>
+              {canShare && (
+                <button type="button" className="btn btn--quiet" onClick={() => saveImage(true)} disabled={!!busy}>
+                  {busy === "share" ? "Drawing…" : "Share image"}
+                </button>
+              )}
+            </div>
+            {err && <p className="warn">{err}</p>}
+            <p className="fine">Weekly events in India time, with venue and professors. Check the dates against the academic calendar; holidays are not taken out.</p>
+          </div>
+        )}
       </section>
 
       <section className="planner__week" aria-label="Week timetable">
         <WeekGrid blocks={blocks} onSlot={(slot) => go({ tab: "courses", slot })} />
-        <p className="fine">Times come from ASC&apos;s timetable entries. Click an empty slot to list the courses that run in it.</p>
+        <p className="fine">Times come from ASC&apos;s timetable entries. The narrow lane on the right of each day holds the lab slots (L1–L6, LX), which overlap lecture slots. Click an empty slot to list the courses that run in it.</p>
       </section>
     </div>
   );

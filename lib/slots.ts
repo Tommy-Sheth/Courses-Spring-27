@@ -1,8 +1,9 @@
 /**
  * IIT Bombay institute slot grid (Academic Office time table, 2026-27).
  * Times are minutes from midnight. Used when ASC gives no exact meeting times
- * for a section, and to draw the background of the week view. L5, L6 and LX
- * have no printed times in the official sheet and are placed approximately.
+ * for a section, and to draw the background of the week view. Lab times are
+ * the ones ASC itself lists in section timetables (L1–L4 and LX 14:00–16:55,
+ * L5 and L6 9:30–12:30).
  */
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
 export type Day = 0 | 1 | 2 | 3 | 4;
@@ -24,7 +25,7 @@ const P = {
   x1: [t(14), t(14, 55)],
   x2: [t(15), t(15, 55)],
   x3: [t(16), t(16, 55)],
-  lab: [t(14), t(17)],
+  lab: [t(14), t(16, 55)],
   labAm: [t(9, 30), t(12, 30)],
 } as const;
 
@@ -69,17 +70,18 @@ const RAW: Record<string, { sessions: Session[]; kind: SlotDef["kind"]; approxim
   L2: { sessions: [s(1, P.lab)], kind: "lab" },
   L3: { sessions: [s(3, P.lab)], kind: "lab" },
   L4: { sessions: [s(4, P.lab)], kind: "lab" },
-  L5: { sessions: [s(2, P.labAm)], kind: "lab", approximate: true },
-  L6: { sessions: [s(4, P.labAm)], kind: "lab", approximate: true },
-  LX: { sessions: [s(2, P.lab)], kind: "lab", approximate: true },
+  L5: { sessions: [s(2, P.labAm)], kind: "lab" },
+  L6: { sessions: [s(4, P.labAm)], kind: "lab" },
+  LX: { sessions: [s(2, P.lab)], kind: "lab" },
 };
 
 export const SLOTS: Record<string, SlotDef> = Object.fromEntries(
   Object.entries(RAW).map(([code, v]) => [code, { code, ...v }]),
 );
 
-/** Slots drawn as background cells on the week grid (labs overlap lectures, so they are not drawn). */
+/** Slots drawn as background cells on the week grid. Labs overlap lectures, so they get their own lane. */
 export const GRID_SLOTS = Object.values(SLOTS).filter((d) => d.kind !== "lab");
+export const LAB_SLOTS = Object.values(SLOTS).filter((d) => d.kind === "lab");
 
 export const DAY_START = t(8);
 export const DAY_END = t(18);
