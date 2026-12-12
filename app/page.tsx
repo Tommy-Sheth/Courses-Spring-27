@@ -2,10 +2,14 @@
 import { useEffect, useState } from "react";
 import { CoursesView } from "@/components/CoursesView";
 import { PlannerView } from "@/components/PlannerView";
+import { PreregView } from "@/components/PreregView";
 import { ProfessorsView } from "@/components/ProfessorsView";
+import { ProfileDrawer } from "@/components/ProfileDrawer";
 import { useData } from "@/lib/data";
 import { usePlan } from "@/lib/plan";
+import { useProfile } from "@/lib/profile";
 import { href, useRoute } from "@/lib/route";
+import { useShortlist } from "@/lib/shortlist";
 
 function useTheme() {
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
@@ -30,6 +34,10 @@ export default function Page() {
   const { data, error } = useData();
   const { route, hash } = useRoute();
   const plan = usePlan();
+  const profile = useProfile();
+  const shortlist = useShortlist();
+  const [details, setDetails] = useState(false);
+  const openDetails = () => setDetails(true);
   const { theme, flip } = useTheme();
 
   const credits = data ? plan.plan.reduce((s, p) => s + (data.byCode.get(p.code)?.credits ?? 0), 0) : 0;
@@ -48,6 +56,13 @@ export default function Page() {
           <a href={href({ tab: "courses" })} aria-current={route.tab === "courses" ? "page" : undefined}>
             Courses
           </a>
+          {data?.prereg && (
+            <a href={href({ tab: "prereg" })} aria-current={route.tab === "prereg" ? "page" : undefined}>
+              <span className="tabs__long">Pre-registration</span>
+              <span className="tabs__short">Pre-reg</span>
+              {shortlist.count > 0 && <span className="tabs__badge">{shortlist.count}</span>}
+            </a>
+          )}
           <a href={href({ tab: "professors" })} aria-current={route.tab === "professors" ? "page" : undefined}>
             Professors
           </a>
@@ -56,18 +71,26 @@ export default function Page() {
             {plan.plan.length > 0 && <span className="tabs__badge">{credits ? `${credits} cr` : plan.plan.length}</span>}
           </a>
         </nav>
-        <button type="button" className="theme" onClick={flip} aria-label="Switch colour theme">
-          {theme === "dark" ? "Light" : "Dark"}
-        </button>
+        <div className="top__tools">
+          <button type="button" className={`theme ${profile.has ? "theme--on" : ""}`} onClick={openDetails} aria-haspopup="dialog">
+            My details
+          </button>
+          <button type="button" className="theme" onClick={flip} aria-label="Switch colour theme">
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
+        </div>
       </header>
 
       <main className="main">
         {error && <p className="empty">Couldn&apos;t load the course data ({error}). Run npm run build:data, then reload.</p>}
         {!data && !error && <p className="loading">Loading courses…</p>}
-        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} code={route.code} slot={route.slot} />}
+        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
+        {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "professors" && <ProfessorsView data={data} prof={route.prof} />}
         {data && route.tab === "planner" && <PlannerView data={data} plan={plan} hash={hash} />}
       </main>
+
+      {data && <ProfileDrawer data={data} profile={profile} open={details} onClose={() => setDetails(false)} />}
 
       {meta && data && (
         <footer className="foot">

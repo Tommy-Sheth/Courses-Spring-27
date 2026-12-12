@@ -1,29 +1,33 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { Data } from "@/lib/data";
 import { allInstructors, allSlots, courseLevel } from "@/lib/data";
-import { fmtMean, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import { NO_FILTERS, anyFilter, parseFilters, serializeFilters, type Filters, type Sort } from "@/lib/filters";
+import { failRate, fmtMean, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
 import type { usePlan } from "@/lib/plan";
-import { go, href } from "@/lib/route";
+import { courseVerdict, type useProfile, type Verdict } from "@/lib/profile";
+import { useHashQuery } from "@/lib/route";
 import { sectionsClash, slotFamily, slotLabel } from "@/lib/slots";
 import type { Course } from "@/lib/types";
 import { CourseDetail } from "./CourseDetail";
+import { EligBadge } from "./Elig";
 import { GradeStrip } from "./GradeStrip";
+import { MultiPick } from "./MultiPick";
 
 type Plan = ReturnType<typeof usePlan>;
-type Sort = "code" | "name" | "mean" | "size";
+type ProfileApi = ReturnType<typeof useProfile>;
 
-const FAMILIES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "L", "X"];
+const FAMILIES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "X"];
+const LABS = ["L1", "L2", "L3", "L4", "L5", "L6", "LX"];
 
-export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan; code?: string; slot?: string }) {
-  const [q, setQ] = useState("");
-  const [dept, setDept] = useState("");
-  const [level, setLevel] = useState("");
-  const [fams, setFams] = useState<string[]>([]);
-  const [fits, setFits] = useState(false);
-  const [graded, setGraded] = useState(false);
-  const [sort, setSort] = useState<Sort>("code");
+/** "L1" matches that lab slot exactly; "L" (older links) any lab; "2" any of 2A/2B/2C. */
+const famMatch = (fam: string, slot: string) => (fam.length > 1 && fam[0] === "L" ? slot === fam : slotFamily(slot) === fam);
+
+export function CoursesView({ data, plan, profile, code, query, onDetails }: { data: Data; plan: Plan; profile: ProfileApi; code?: string; query: string; onDetails: () => void }) {
+  const [f, setF, qs] = useHashQuery<Filters>(query, parseFilters, serializeFilters, "#/courses");
+  const set = useCallback((patch: Partial<Filters>) => setF((x) => ({ ...x, ...patch })), [setF]);
   const searchRef = useRef<HTMLInputElement>(null);
+  const link = useCallback((c?: string) => `#/courses${c ? "/" + encodeURIComponent(c) : ""}${qs ? "?" + qs : ""}`, [qs]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,38 +36,57 @@ export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan
         e.preventDefault();
         searchRef.current?.focus();
       }
-      if (e.key === "Escape" && code) go({ tab: "courses", slot });
+      if (e.key === "Escape" && code && !document.querySelector("dialog[open]")) window.location.hash = link();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [code, slot]);
+  }, [code, link]);
 
   const summary = useMemo(() => {
-    const m = new Map<string, { counts: Record<string, number>; mean: number | null; size: number }>();
+    const m = new Map<string, { counts: Record<string, number>; mean: number | null; size: number; fail: number | null }>();
     for (const c of data.courses) {
-      const offs = data.offeringsByCode.get(c.code) ?? [];
+      const offs = (data.offeringsByCode.get(c.code) ?? []).filter((o) => !o.small);
       const counts = mergeCounts(offs.map((o) => o.counts));
-      m.set(c.code, { counts, mean: meanGrade(counts), size: offs.length ? letterTotal(counts) / offs.length : 0 });
+      m.set(c.code, { counts, mean: meanGrade(counts), size: offs.length ? letterTotal(counts) / offs.length : 0, fail: failRate(counts) });
     }
     return m;
   }, [data]);
+
+  const verdicts = useMemo(() => {
+    const m = new Map<string, Verdict>();
+    if (profile.has) for (const c of data.courses) m.set(c.code, courseVerdict(c.code, data, profile.profile));
+    return m;
+  }, [data, profile.has, profile.profile]);
 
   const planned = useMemo(
     () => plan.plan.map((p) => data.byCode.get(p.code)?.sections[p.section]).filter((s): s is NonNullable<typeof s> => !!s),
     [plan.plan, data],
   );
 
+  const options = useMemo(() => {
+    const levels = [...new Set(data.courses.map((c) => courseLevel(c.code)).filter((x): x is number => x != null))].sort((a, b) => a - b);
+    const types = [...new Set(data.courses.map((c) => c.type).filter((x): x is string => !!x))].sort();
+    const cats = [...new Set(data.courses.map((c) => c.category).filter((x): x is string => !!x))].sort();
+    const deptCount = new Map<string, number>();
+    for (const c of data.courses) deptCount.set(c.dept, (deptCount.get(c.dept) ?? 0) + 1);
+    return { levels, types, cats, deptCount };
+  }, [data]);
+
   const list = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = f.q.trim().toLowerCase();
     const compact = needle.replace(/\s+/g, "");
     const out = data.courses.filter((c) => {
-      if (dept && c.dept !== dept) return false;
-      if (level && String(courseLevel(c.code)) !== level) return false;
+      if (f.depts.length && !f.depts.includes(c.dept)) return false;
+      if (f.level && String(courseLevel(c.code)) !== f.level) return false;
+      if (f.type && c.type !== f.type) return false;
+      if (f.cat && c.category !== f.cat) return false;
       const slots = allSlots(c);
-      if (slot && !slots.includes(slot)) return false;
-      if (fams.length && !slots.some((s) => fams.includes(slotFamily(s)))) return false;
-      if (graded && !data.offeringsByCode.has(c.code)) return false;
-      if (fits && !plan.has(c.code) && !c.sections.some((s) => planned.every((p) => !sectionsClash(s, p)))) return false;
+      if (f.slot && !slots.includes(f.slot)) return false;
+      if (f.fams.length && !slots.some((s) => f.fams.some((x) => famMatch(x, s)))) return false;
+      if (f.graded && !data.offeringsByCode.has(c.code)) return false;
+      if (f.prereg && !data.preregByCode.has(c.code)) return false;
+      if (f.can && verdicts.get(c.code)?.status === "no") return false;
+      if (f.fits && !plan.has(c.code) && !c.sections.some((s) => planned.every((p) => !sectionsClash(s, p)))) return false;
       if (needle) {
         const hay = `${c.code} ${c.code.replace(/\s+/g, "")} ${c.name} ${allInstructors(c).join(" ")}`.toLowerCase();
         if (!hay.includes(needle) && !hay.includes(compact)) return false;
@@ -72,17 +95,17 @@ export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan
     });
     const s = (c: Course) => summary.get(c.code)!;
     out.sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name);
-      if (sort === "mean") return (s(b).mean ?? -1) - (s(a).mean ?? -1);
-      if (sort === "size") return s(b).size - s(a).size;
+      if (f.sort === "name") return a.name.localeCompare(b.name);
+      if (f.sort === "mean") return (s(b).mean ?? -1) - (s(a).mean ?? -1);
+      if (f.sort === "size") return s(b).size - s(a).size;
+      if (f.sort === "fail") return (s(a).fail ?? 2) - (s(b).fail ?? 2);
       return a.code.localeCompare(b.code, "en", { numeric: true });
     });
     return out;
-  }, [data, q, dept, level, fams, slot, graded, fits, sort, summary, planned, plan]);
+  }, [data, f, summary, planned, plan, verdicts]);
 
   const selected = code ? data.byCode.get(code) : undefined;
-  const levels = useMemo(() => [...new Set(data.courses.map((c) => courseLevel(c.code)).filter((x): x is number => x != null))].sort((a, b) => a - b), [data]);
-  const anyFilter = q || dept || level || fams.length || slot || fits || graded;
+  const toggleFam = (x: string) => set({ fams: f.fams.includes(x) ? f.fams.filter((y) => y !== x) : [...f.fams, x] });
 
   return (
     <div className={`courses ${selected ? "courses--open" : ""}`}>
@@ -93,88 +116,121 @@ export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan
             className="search"
             type="search"
             placeholder="Search code, course or professor"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={f.q}
+            onChange={(e) => set({ q: e.target.value })}
             aria-label="Search courses"
           />
           <div className="filters__row">
-            <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Department">
-              <option value="">All departments</option>
-              {data.depts.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
-            <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Level">
+            <MultiPick label="Departments" allLabel="All departments" options={data.depts} value={f.depts} onChange={(depts) => set({ depts })} counts={options.deptCount} />
+            <select value={f.level} onChange={(e) => set({ level: e.target.value })} aria-label="Level">
               <option value="">Any level</option>
-              {levels.map((l) => (
+              {options.levels.map((l) => (
                 <option key={l} value={String(l)}>
                   {l}-level
                 </option>
               ))}
             </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+            <select value={f.type} onChange={(e) => set({ type: e.target.value })} aria-label="Course type">
+              <option value="">Any type</option>
+              {options.types.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <select value={f.cat} onChange={(e) => set({ cat: e.target.value })} aria-label="Category">
+              <option value="">Any category</option>
+              {options.cats.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(/\.$/, "")}
+                </option>
+              ))}
+            </select>
+            <select value={f.sort} onChange={(e) => set({ sort: e.target.value as Sort })} aria-label="Sort">
               <option value="code">Sort by code</option>
               <option value="name">Sort by name</option>
               <option value="mean">Highest mean grade first</option>
+              <option value="fail">Lowest fail rate first</option>
               <option value="size">Largest classes first</option>
             </select>
+          </div>
+          <div className="filters__row">
             <label className="check">
-              <input type="checkbox" checked={fits} onChange={(e) => setFits(e.target.checked)} />
+              <input type="checkbox" checked={f.can} onChange={(e) => set({ can: e.target.checked })} />
+              Hide ones I can&apos;t take
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={f.fits} onChange={(e) => set({ fits: e.target.checked })} />
               Fits my plan
             </label>
             <label className="check">
-              <input type="checkbox" checked={graded} onChange={(e) => setGraded(e.target.checked)} />
+              <input type="checkbox" checked={f.prereg} onChange={(e) => set({ prereg: e.target.checked })} />
+              In pre-registration
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={f.graded} onChange={(e) => set({ graded: e.target.checked })} />
               Has grading history
             </label>
           </div>
           <div className="slots" role="group" aria-label="Slot">
             <span className="slots__label">Slot</span>
-            {FAMILIES.map((f) => (
-              <button key={f} type="button" className="chip" aria-pressed={fams.includes(f)} onClick={() => setFams((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]))}>
-                {f === "L" ? "Lab" : f}
+            {FAMILIES.map((x) => (
+              <button key={x} type="button" className="chip" aria-pressed={f.fams.includes(x)} onClick={() => toggleFam(x)}>
+                {x}
               </button>
             ))}
-            {slot && (
-              <button type="button" className="chip chip--on" onClick={() => go({ tab: "courses", code })}>
-                Only {slot} ✕
+            <span className="slots__label slots__label--gap">Lab</span>
+            {LABS.map((x) => (
+              <button key={x} type="button" className="chip" aria-pressed={f.fams.includes(x) || f.fams.includes("L")} onClick={() => toggleFam(x)}>
+                {x}
+              </button>
+            ))}
+            {f.slot && (
+              <button type="button" className="chip chip--on" onClick={() => set({ slot: "" })}>
+                Only {f.slot} ✕
               </button>
             )}
           </div>
         </div>
 
         <p className="count">
-          {list.length} of {data.courses.length} courses
-          {anyFilter && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                setQ("");
-                setDept("");
-                setLevel("");
-                setFams([]);
-                setFits(false);
-                setGraded(false);
-                if (slot) go({ tab: "courses", code });
-              }}
-            >
+          <span>
+            {list.length} of {data.courses.length} courses
+          </span>
+          {f.can && !profile.has && (
+            <button type="button" className="link" onClick={onDetails}>
+              Add your details to check eligibility
+            </button>
+          )}
+          {anyFilter(f) && (
+            <button type="button" className="link" onClick={() => setF({ ...NO_FILTERS, sort: f.sort })}>
               Clear filters
             </button>
           )}
         </p>
 
         <ul className="rows" aria-label="Courses">
-          {list.length === 0 && <li className="empty">No course matches these filters. Try removing a slot or the department.</li>}
+          {list.length === 0 && <li className="empty">No course matches these filters. Try removing a slot or a department.</li>}
           {list.map((c) => {
             const s = summary.get(c.code)!;
             const inPlan = plan.has(c.code);
             const profs = allInstructors(c);
+            const v = verdicts.get(c.code);
+            const pre = data.preregByCode.get(c.code);
             return (
               <li key={c.code} className={`row ${code === c.code ? "row--on" : ""}`}>
-                <a className="row__main" href={href({ tab: "courses", code: c.code, slot })}>
-                  <span className="row__code">{c.code}</span>
+                <a className="row__main" href={link(c.code)}>
+                  <span className="row__code">
+                    {c.code}
+                    {v && <EligBadge v={v} />}
+                  </span>
                   <span className="row__name">
-                    {c.name}
+                    <span>
+                      {c.name}
+                      {pre?.map((e) => (
+                        <span key={e.group.id} className="tag">
+                          {e.group.id === "high-demand" ? "High-demand" : e.group.name}
+                        </span>
+                      ))}
+                    </span>
                     <span className="row__sub">
                       {profs.slice(0, 2).join(", ") || "Instructor not listed"}
                       {profs.length > 2 ? ` +${profs.length - 2}` : ""}
@@ -204,9 +260,10 @@ export function CoursesView({ data, plan, code, slot }: { data: Data; plan: Plan
 
       {selected && (
         <aside className="courses__side">
-          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} onClose={() => go({ tab: "courses", slot })} />
+          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} profile={profile} onDetails={onDetails} link={link} onClose={() => (window.location.hash = link())} />
         </aside>
       )}
     </div>
   );
 }
+
