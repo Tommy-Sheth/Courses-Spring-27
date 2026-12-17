@@ -9,6 +9,8 @@
  *   output  public/data/catalog.json           running courses for the planning semester
  *           public/data/grades.json            grading statistics, one entry per course × semester
  *           public/data/prereg.json            pre-registration rounds, seats and eligibility rules
+ *           public/data/minors.json            minor baskets from data/source/minors.json, checked (scripts/minors.mjs)
+ *           public/data/changes.json           what changed since the previous refresh of the ASC data
  *
  *   Privacy: grade counts of classes with fewer than MIN_CLASS students are left out (they would show
  *   individual students' grades), and scripts/check-privacy.mjs runs on the output before it is kept.
@@ -277,6 +279,14 @@ async function main() {
     preregSemester: prereg ? prereg.meta.semester : b.prereg?.semester ? semLabel(b.prereg.semester) : null,
   };
   await fs.mkdir(P.out, { recursive: true });
+  const before = await readJson(path.join(P.out, "catalog.json"), null);
+  const preBefore = await readJson(path.join(P.out, "prereg.json"), null);
+  const changesFile = path.join(P.out, "changes.json");
+  if (!before || before.meta.updated !== meta.updated || !(await readJson(changesFile, null))) {
+    const changes = diffData(before, { meta, courses: list }, preBefore, prereg);
+    await fs.writeFile(changesFile, JSON.stringify(changes));
+    console.log(`changes since ${changes.from ?? "nothing"}: ${changes.added.length} new, ${changes.removed.length} gone, ${changes.changed.length} changed, ${changes.seats.length} seat changes`);
+  }
   await fs.writeFile(path.join(P.out, "catalog.json"), JSON.stringify({ meta, courses: list }));
   await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated, semesters: semKeys.map(semLabel), minClass: MIN_CLASS }, offerings }));
   if (prereg) {
@@ -288,7 +298,49 @@ async function main() {
     `catalog: ${list.length} courses for ${meta.semester}; ${list.filter((c) => c.credits).length} with credits, ${list.reduce((n, c) => n + c.sections.length, 0)} sections, ${list.filter((c) => c.prereg).length} with pre-registration criteria`,
   );
   console.log(`grades: ${offerings.length} course-semesters across ${semKeys.length} semesters (${semKeys.map(semLabel).join(", ")}); ${hidden} classes under ${MIN_CLASS} students have no counts`);
+  const { buildMinors } = await import("./minors.mjs");
+  const minors = await buildMinors({ catalog: { courses: list }, prereg });
+  for (const n of minors.notes) console.log("  minors note:", n);
+  if (minors.errors.length) throw new Error(`minors.json has problems:\n  ${minors.errors.join("\n  ")}`);
+  await fs.writeFile(path.join(P.out, "minors.json"), JSON.stringify(minors.data));
+  console.log(`minors: ${minors.data.minors.length} minors from ${minors.data.meta.title} (checked ${minors.data.meta.checked})`);
   await import("./check-privacy.mjs").then((m) => m.checkPrivacy(P.out));
+}
+
+/** What changed between two refreshes: courses added or gone, and per-course changes to what students plan around. */
+function diffData(before, after, preBefore, preAfter) {
+  const out = { from: before?.meta.updated ?? null, to: after.meta.updated, semester: after.meta.semester, added: [], removed: [], changed: [], seats: [] };
+  if (!before || before.meta.semester !== after.meta.semester) return { ...out, from: null };
+  const old = new Map(before.courses.map((c) => [c.code, c]));
+  const cur = new Map(after.courses.map((c) => [c.code, c]));
+  const sec = (c) =>
+    c.sections
+      .map((s) => `${s.division ? s.division + ": " : ""}${[...s.slots].sort().join(" ")}`)
+      .sort()
+      .join(" | ");
+  const profs = (c) => [...new Set(c.sections.flatMap((s) => s.instructors))].sort().join(", ");
+  const venues = (c) => [...new Set(c.sections.map((s) => s.venue).filter(Boolean))].sort().join(", ");
+  const limits = (c) => c.sections.map((s) => s.limit ?? "").join(" | ");
+  for (const [code, c] of cur) if (!old.has(code)) out.added.push([code, c.name]);
+  for (const [code, c] of old) if (!cur.has(code)) out.removed.push([code, c.name]);
+  for (const [code, c] of cur) {
+    const o = old.get(code);
+    if (!o) continue;
+    const what = [];
+    for (const [field, f] of [["Slot", sec], ["Professors", profs], ["Venue", venues], ["Registration limit", limits], ["Credits", (x) => String(x.credits ?? "")], ["Name", (x) => x.name]]) {
+      const a = f(o);
+      const b = f(c);
+      if (a !== b) what.push([field, a, b]);
+    }
+    if (what.length) out.changed.push([code, c.name, what]);
+  }
+  const seats = (p) => new Map((p?.groups ?? []).flatMap((g) => g.courses.map((c) => [`${g.id} ${c.code}`, [g.name, c.code, c.name, c.seats ?? null]])));
+  if (preBefore && preAfter && preBefore.meta.round === preAfter.meta.round) {
+    const a = seats(preBefore);
+    const b = seats(preAfter);
+    for (const [k, v] of b) if (a.has(k) && a.get(k)[3] !== v[3]) out.seats.push([v[0], v[1], v[2], a.get(k)[3], v[3]]);
+  }
+  return out;
 }
 
 main().catch((e) => {

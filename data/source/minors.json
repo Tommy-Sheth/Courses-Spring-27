@@ -1,0 +1,717 @@
+{
+  "meta": {
+    "title": "Minor Info Guide",
+    "by": "Team SSS 2026-27",
+    "url": "https://docs.google.com/document/d/1rJUNBIOr5h2tNxVU8tQUAtQDgGAJT_xmL90mqR9KRkE/edit?tab=t.0",
+    "checked": "2026-12-17",
+    "theirDisclaimer": "Course availability, minor requirements and tagging rules are subject to periodic updates. While we have tried to ensure that the information provided here is true to the best of our knowledge, please contact the respective department office in case of any doubts.",
+    "notes": [
+      "Even if you can register for an Advanced Course under the ALC or M tag, you can't retag it as a STEM or HASMED elective later.",
+      "The IDC and IEOR minors have been discontinued."
+    ],
+    "reviews": [
+      { "name": "UG Wiki minor reviews", "url": "https://ugac.gymkhana.iitb.ac.in/UG-Wiki/content.html#reviews" },
+      { "name": "Resobin minors", "url": "https://resobin.gymkhana.iitb.ac.in/minors" }
+    ]
+  },
+  "minors": [
+    {
+      "id": "aids",
+      "name": "AI and Data Science",
+      "offeredBy": "Centre for Machine Intelligence and Data Science (C-MInDS)",
+      "prefixes": ["DS"],
+      "doc": "https://drive.google.com/file/d/1FxLpVODK4iiKqWWREwlWFvqUU-BeY5e_/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "Typically 5 courses: the two soft-core courses and at least 3 approved electives.",
+        "Open to UG students with a programming and maths background. B.Des. students are not eligible.",
+        "DS 203 is mandatory for non-CS students graduating from 2025 on. CS students who have done CS 251, CS 699 or CS 335 are exempt.",
+        "DS 303 is waived if you have done CS 337, CS 419, EE 353, EE 769, CS 725 or GNR 652.",
+        "A waived soft-core course is replaced by one more approved elective.",
+        "Only one intro-to-ML course counts. R&D projects don't count.",
+        "Register with the M tag in pre-registration, or as an elective in main registration if the course is on the approved list.",
+        "Approved electives can be retagged to or from the minor as per Institute rules, but DS 203 (M) and DS 303 (M) can't be retagged as Institute Electives."
+      ],
+      "waivers": { "DS 203": ["CS 251", "CS 699", "CS 335"], "DS 303": ["CS 337", "CS 419", "EE 353", "EE 769", "CS 725", "GNR 652"] },
+      "baskets": [
+        { "id": "core", "name": "Soft-core courses", "all": true, "items": [["DS 203", "Programming for Data Science", { "credits": 6 }], ["DS 303", "Introduction to Machine Learning", { "credits": 6 }]] },
+        {
+          "id": "el",
+          "name": "Approved electives (Mathematics, AI/ML and Applications baskets)",
+          "min": 3,
+          "items": [],
+          "note": "Any mix across the three baskets. The list is a separate C-MInDS sheet.",
+          "external": { "name": "C-MInDS approved elective list", "url": "https://docs.google.com/spreadsheets/u/0/d/e/2PACX-1vRfujF6aGcAjnOWvdVO1VvV8IErBQ5bkIxAc0o33qYThWAVbrrYHuVMeBjtbYdHRWqhEB00tz-It2cI/pubhtml?gid=919865869&single=true" }
+        }
+      ],
+      "mentions": ["CS 251", "CS 699", "CS 335", "CS 337", "CS 419", "EE 353", "EE 769", "CS 725", "GNR 652"]
+    },
+    {
+      "id": "chem",
+      "name": "Chemistry",
+      "offeredBy": "Department of Chemistry",
+      "prefixes": ["CH"],
+      "doc": "https://drive.google.com/file/d/1sXIAvImGz_NXQPLqvOYZkhlCxB_A8PA_/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "Five courses: CH 111, two from the 200-level basket and two from the 300–600-level basket.",
+        "Open to B.Tech. and B.S. students outside the Chemistry department.",
+        "If you already did CH 111 as a core course, it doesn't count toward the minor's credits.",
+        "Other Chemistry electives up to 600 level may count as advanced courses, subject to prerequisites and the department's confirmation.",
+        "If you don't meet a higher-level course's prerequisites, you can ask its instructor whether you may register.",
+        "Retagging as per Institute rules."
+      ],
+      "baskets": [
+        { "id": "found", "name": "Compulsory foundation course", "all": true, "items": [["CH 111", "Chemistry"]] },
+        { "id": "200", "name": "200-level basket", "min": 2, "items": [["CH 202", "Transition Metal Chemistry"], ["CH 216", "Thermodynamics and Chemical Kinetics"], ["CH 209", "Basic Organic Chemistry"], ["CH 225", "Data Processing for Chemists"]] },
+        {
+          "id": "300",
+          "name": "300–600-level electives",
+          "min": 2,
+          "note": "Not exhaustive: other Chemistry electives up to 600 level may also count.",
+          "items": [
+            ["CH 301", "Coordination Chemistry and Magnetic Properties"],
+            ["CH 305", "Chemistry of Functional Groups"],
+            ["CH 309", "Introduction to Electrochemistry"],
+            ["CH 311", "Solid State Chemistry"],
+            ["CH 302", "Chemistry of Main Group Elements"],
+            ["CH 304", "Chemistry of Biomolecules"],
+            ["CH 306", "Group Theory and Spectroscopy Techniques"],
+            ["CH 401", "Organic Reactions"],
+            ["CH 404", "Physical Organic Chemistry"],
+            ["CH 405", "Advanced Transition Metal Chemistry"],
+            ["CH 406", "Thermal and Photochemical Reactions"],
+            ["CH 408", "Molecular Energetics and Dynamics"],
+            ["CH 425", "Chemical Bond and Molecular Geometry"],
+            ["CH 438", "Main Group Chemistry"],
+            ["CH 442", "Molecular Spectroscopy"],
+            ["CH 521", "Interpretative Molecular Spectroscopy"],
+            ["CH 547", "Organometallic Chemistry/Catalysis"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cse",
+      "name": "Computer Science and Engineering",
+      "offeredBy": "Department of Computer Science and Engineering",
+      "prefixes": ["CS"],
+      "doc": "https://drive.google.com/file/d/1AdUkJKJ8FCSqxsK3IzTr5DcRJzCrzsF4/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "At least 4 M-tagged CSE courses; the fifth can be any eligible CSE elective.",
+        "Only if you can't complete five M-tagged courses, one CSE elective at 400 level or above (including R&D and BTP: CS 485, CS 490) can be tagged to the minor.",
+        "Only one R&D project counts.",
+        "DS 303 (M) and CS 419 (M) can't both count.",
+        "Courses approved for the minor carry an M next to the code on ASC.",
+        "Retagging as per Institute rules."
+      ],
+      "oneOf": [["DS 303", "CS 419"]],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor course basket 1",
+          "min": 4,
+          "items": [
+            ["DS 303", "Introduction to Machine Learning"],
+            ["CS 419", "Introduction to Machine Learning"],
+            ["CS 416", "Foundations of Network Security and Cryptography"],
+            ["CS 409", "Introduction to Cryptography"],
+            ["CS 408", "Graph Theory"],
+            ["CS 347", "Operating Systems"],
+            ["CS 310", "Automata Theory"],
+            ["CS 317", "Database and Information Systems"],
+            ["CS 224", "Computer Networks"],
+            ["CS 228", "Logic for CS"],
+            ["CS 213", "Data Structures and Algorithms"],
+            ["CS 218", "Design and Analysis of Algorithms"],
+            ["CS 207", "Discrete Structures"]
+          ]
+        },
+        { "id": "cs", "name": "Minor course basket 2: CS course group", "max": 1, "items": [], "note": "Courses in the CS course group, subject to the minor's tagging rules." }
+      ],
+      "mentions": ["CS 485", "CS 490"]
+    },
+    {
+      "id": "dh",
+      "name": "Digital Health (Healthcare Informatics)",
+      "offeredBy": "Koita Centre for Digital Health (KCDH)",
+      "prefixes": ["DH"],
+      "doc": "https://drive.google.com/file/d/1RJUVGpEY5Fx5GJihnXTZ-BACPHaYc3Ec/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "Open to UG students from any department or school.",
+        "DH 302 is compulsory. The other 24 credits (4 courses) come from Groups 1–4, at most 2 courses from any one group.",
+        "A 6-credit R&D project from Group 4 can replace one 6-credit course.",
+        "Some basket courses are 3-credit half-semester courses, so check your credit total.",
+        "DH 899 is non-credit, and DH 605 is mainly for postgraduates.",
+        "Register with the M tag in pre-registration, or as an elective in main registration if the course is on the approved list.",
+        "Approved basket courses can be retagged to or from the minor as per Institute rules."
+      ],
+      "baskets": [
+        { "id": "core", "name": "Compulsory course", "all": true, "items": [["DH 302", ""]] },
+        {
+          "id": "groups",
+          "name": "Groups 1–4 (at most 2 courses from any one group)",
+          "min": 4,
+          "items": [],
+          "note": "The guide points to KCDH's own programme document for the group lists.",
+          "external": { "name": "KCDH minor programme", "url": "https://www.kcdh.iitb.ac.in/site/academic-pdf/63fe3e32-8c7b-11f0-9525-f8b156be9900.pdf" }
+        }
+      ],
+      "mentions": ["DH 899", "DH 605"]
+    },
+    {
+      "id": "ee",
+      "name": "Electrical Engineering",
+      "offeredBy": "Department of Electrical Engineering",
+      "prefixes": ["EE"],
+      "doc": "https://drive.google.com/file/d/1Erk10Aj1srzSpkAVxABaCxMAjnToMkYT/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "At least 30 credits, typically 5 courses, from the 10-course basket.",
+        "Every course must be taken with the M tag.",
+        "Some courses have prerequisites: check ASC before you register.",
+        "Retagging as per Institute rules."
+      ],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor course basket",
+          "min": 5,
+          "items": [
+            ["EE 309", "Microprocessors"],
+            ["EE 302", "Control Engineering"],
+            ["EE 325", "Probability and Random Processes"],
+            ["EE 341", "Communication Systems – I"],
+            ["EE 114", "Power Engineering – I"],
+            ["EE 238", "Power Engineering – II"],
+            ["EE 207", "Electronic Devices"],
+            ["EE 204", "Analog Circuits"],
+            ["EE 229", "Signal Processing – I"],
+            ["EE 224", "Digital Systems"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Energy",
+      "offeredBy": "Department of Energy Science and Engineering (DESE)",
+      "prefixes": ["EN"],
+      "doc": "https://drive.google.com/file/d/16v0ap5CwwotAIf8xQGPduY5jkE09QJd5/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "Two compulsory courses with the M tag: EN 410 Energy Management and EN 323 Renewable Energy Generation and Storage.",
+        "Three electives of your choice from DESE courses (for example fuel cells, wind, solar thermal, solar photovoltaics, nuclear energy).",
+        "The guide says electives must be at 600 level or above."
+      ],
+      "baskets": [
+        { "id": "core", "name": "Compulsory courses", "all": true, "items": [["EN 410", "Energy Management"], ["EN 323", "Renewable Energy Generation and Storage"]] },
+        {
+          "id": "a",
+          "name": "A. Minor in Energy",
+          "items": [
+            ["EN 606", "Energy Resources, Economics and Environment"],
+            ["EN 401", "Energy Systems Modelling and Analysis"],
+            ["EN 402", "Introduction to Energy Engineering"],
+            ["EN 410", "Energy Management"],
+            ["EN 403", "Energy Resource, Environment and Economics"],
+            ["EN 301", "Introduction to Renewable Energy Technologies"]
+          ]
+        },
+        {
+          "id": "b",
+          "name": "B. Department electives for the minor",
+          "items": [
+            ["EN 603", "Nonconventional Energy Sources II"],
+            ["EN 604", "Fuel Cells"],
+            ["EN 615", "Wind Energy Conversion Systems"],
+            ["EN 616", "Direct Energy Conversion"],
+            ["EN 617", "Thermodynamic Analysis of Industrial Systems"],
+            ["EN 619", "Solar Energy for Industrial Process Heat"],
+            ["EN 630", "Utilisation of Solar Thermal Energy"],
+            ["EN 632", "Waste to Energy"],
+            ["EN 624", "Conservation of Energy in Buildings"],
+            ["EN 639", "Renewable Energy Integration"],
+            ["EN 645", "Process Integration"],
+            ["EN 646", "Energy and Climate"],
+            ["EN 663", "Electric Vehicle Grid Integration"],
+            ["EN 665", "Power Converters for Electric Vehicle Charging"],
+            ["EN 657", "IC Engine, Alternate Fuels and Emissions"],
+            ["EN 658", "Electrochemical Energy Storage"],
+            ["EN 703", "Advanced Concepts in Solar Cell Technologies"]
+          ]
+        }
+      ],
+      "issues": [
+        "EN 323 is named as compulsory but appears in neither basket table.",
+        "List A includes 300- and 400-level courses, while the guide also says electives must be at 600 level or above."
+      ]
+    },
+    {
+      "id": "ent",
+      "name": "Entrepreneurship",
+      "offeredBy": "Department of Systems and Sciences of Entrepreneurship (DSSE)",
+      "prefixes": ["ENT"],
+      "doc": "https://drive.google.com/file/d/13TOrZ9RWCxqtngjG9j-pMAa8CBA83vkq/view",
+      "credits": 30,
+      "rules": [
+        "30 credits across the ENT courses and the expanded basket, with at least 24 credits from ENT courses.",
+        "The other 6 credits can come from adjacent schools and departments such as IDC, SJMSOM, HSS and IEOR (the expanded basket).",
+        "Tagging a course from Elective or ALC to the minor needs faculty approval.",
+        "Retagging as per Institute rules."
+      ],
+      "baskets": [
+        {
+          "id": "ent",
+          "name": "A. ENT courses",
+          "minCredits": 24,
+          "items": [
+            ["ENT 603", "Introduction to Entrepreneurship"],
+            ["ENT 605", "Business Fundamentals for Technopreneurs"],
+            ["ENT 606", "Proof of Concept - Basic"],
+            ["ENT 617", "Tech-Opportunities Identification"],
+            ["ENT 601", "Intellectual Property for Entrepreneurs"],
+            ["ENT 607", "Managing Technological Innovation"],
+            ["ENT 609", "Marketing & Finance for Entrepreneurs"],
+            ["ENT 611", "Introduction to Business Models"],
+            ["ENT 612", "Field Immersion for Researchers and Entrepreneurs"],
+            ["ENT 613", "Social Enterprise & Inclusive Business"],
+            ["ENT 614", "Business to Business (B2B) Sales & Marketing"],
+            ["ENT 615", "Strategy and Leadership for Entrepreneurs"],
+            ["ENT 618", "Entrepreneurial Financing and Venture Capital"],
+            ["ENT 622", "Entrepreneuring by Leveraging University Ecosystems"],
+            ["ENT 620", "AI for Business and Entrepreneurs"],
+            ["ENT 623", "Fintech Entrepreneurship"],
+            ["ENT 624", "B2C Sales Marketing"],
+            ["ENT 625", "Supply Chain ENT"],
+            ["ENT 602", "Technology Venture Creation"],
+            ["ENT 608", "Developing a Proof of Concept – Advanced (Lab Course)"]
+          ]
+        },
+        {
+          "id": "exp",
+          "name": "B. ENT expanded minor basket",
+          "maxCredits": 6,
+          "items": [
+            ["HS 454", "Principles of Management and Organisational Behaviour"],
+            ["HS 448", "Professional Ethics"],
+            ["ME 676", "Collaborative Engineering"],
+            ["HS 490", "Organizational Behaviour and Implications for Management"],
+            ["HS 207", "Social Psychology"],
+            ["IE 501", "Optimization Models"],
+            ["MG 614", "Industrial Marketing"],
+            ["MG 402", "Human Resource Management"],
+            ["MG 406", "Operations Management"],
+            ["MG 401", "Marketing Management"],
+            ["MM 417", "Entrepreneurship in Materials Engineering"]
+          ]
+        }
+      ],
+      "issues": ["ENT 625 is \"Supply Chain ENT\" in the guide, but ASC lists ENT 625 this semester as Branding & Digital Marketing for Entrepreneurs."]
+    },
+    {
+      "id": "fm",
+      "name": "Financial Markets",
+      "offeredBy": "Motilal Oswal Centre for Capital Markets (MOCCM)",
+      "prefixes": ["CP"],
+      "doc": "https://drive.google.com/file/d/1FD8sfhSqw_g4wISPq3Xb10oEs53jqB7S/view",
+      "credits": 30,
+      "rules": [
+        "12 core credits (CP 601 and CP 602) plus 18 credits from the basket.",
+        "The core courses have no prerequisites, but you must complete both before taking any basket course.",
+        "Some basket courses are 3 credits, so count credits rather than courses.",
+        "Approved basket courses can be retagged to or from the minor as per Institute rules."
+      ],
+      "baskets": [
+        { "id": "core", "name": "Core courses (12 credits)", "all": true, "items": [["CP 601", "Management Accounting", { "credits": 6 }], ["CP 602", "Corporate Finance", { "credits": 6 }]] },
+        {
+          "id": "basket",
+          "name": "Minor basket (any 18 credits)",
+          "minCredits": 18,
+          "items": [
+            ["CP 606", "Investment Management", { "credits": 6 }],
+            ["CP 604", "Financial Institutions and Markets", { "credits": 6 }],
+            ["MG 403", "Accounting and Finance", { "credits": 6 }],
+            ["SOM 698", "Management of Banking and Financial Services", { "credits": 3 }],
+            ["SOM 653", "Security Analysis and Portfolio Management", { "credits": 3 }],
+            ["SOM 655", "Derivatives and Risk Management", { "credits": 3 }],
+            ["SOM 651", "International Finance", { "credits": 3 }]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gnr",
+      "name": "Geoinformatics and Natural Resources Engineering (GNR)",
+      "offeredBy": "Centre of Studies in Resources Engineering (CSRE)",
+      "prefixes": ["GNR"],
+      "doc": "https://drive.google.com/file/d/1_PU34uav_YioKTzHEFF2NC1tgmLJ24AJ/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": ["5 courses of 6 credits each (from the 2025 batch).", "Any 2 courses from the core basket."],
+      "baskets": [
+        {
+          "id": "core",
+          "name": "Minor core basket (any 2)",
+          "min": 2,
+          "items": [["GNR 401", "Remote Sensing and Image Processing"], ["GNR 402", "Introduction to Geographic Information Systems"], ["GNR 406", "Geoinformatics Lab"], ["GNR 408", "6-credit Mini Project"]]
+        },
+        { "id": "el", "name": "Minor elective basket", "items": [], "note": "Not listed yet: new elective courses are awaiting Academic Office approval." }
+      ],
+      "issues": ["The minor needs 5 courses, but only 4 courses are listed so far; the department says new electives are awaiting approval."]
+    },
+    {
+      "id": "mgmt",
+      "name": "Management",
+      "offeredBy": "Shailesh J. Mehta School of Management (SJMSOM)",
+      "prefixes": ["MG", "SOM"],
+      "doc": "https://drive.google.com/file/d/1ZnN9NLD6OO9BJ72ixleshXLZA-KraynJ/view",
+      "credits": 30,
+      "rules": [
+        "Open to UG students, subject to seats, CPI-based pre-registration allotment and ASC prerequisites.",
+        "All basket courses run in slot 5, with 60 seats each.",
+        "A course taken with the M tag can be retagged as a HASMED Elective (HE), subject to tagging rules and your batch's curriculum on ASC.",
+        "The basket courses (MG 4xx and SOM 4xx) are mainly meant for students doing this minor."
+      ],
+      "baskets": [
+        { "id": "aut", "name": "Autumn basket (M-tagged, slot 5)", "sem": "Autumn", "items": [["MG 401", "Marketing Management"], ["MG 402", "Human Resource Management"], ["MG 403", "Accounting and Finance"]], "note": "More courses are planned for future Autumn semesters." },
+        {
+          "id": "spr",
+          "name": "Spring basket (M-tagged, slot 5)",
+          "sem": "Spring",
+          "items": [["MG 405", "Project Management"], ["MG 406", "Operations Management"], ["SOM 401", "Neuro-Operations Management"], ["SOM 405", "Public Speaking and Storytelling for Executives"]],
+          "note": "SOM 405 also has a Wednesday tutorial between 2 and 5 pm; the instructor sets the exact time."
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "name": "Mathematics",
+      "offeredBy": "Department of Mathematics",
+      "prefixes": ["MA"],
+      "doc": "https://drive.google.com/file/d/1hBClubCjjNL8MC8LfyZqc7NJx08B0bIN/view",
+      "credits": 30,
+      "courses": 4,
+      "rules": [
+        "20 students are admitted.",
+        "All courses are 8 credits (MA 522 is 6), so 4 courses complete the minor.",
+        "To count, a course must be registered with the M tag in pre-registration. Electives and ALCs can't be retagged to M.",
+        "M-tagged courses can be retagged to ALCs or electives, at the HOD's discretion."
+      ],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor course basket",
+          "min": 4,
+          "items": [["MA 403", "Real Analysis"], ["MA 419", "Basic Algebra"], ["MA 406", "General Topology"], ["MA 412", "Complex Analysis"], ["MA 5106", "Introduction to Fourier Analysis"]]
+        }
+      ],
+      "mentions": ["MA 522"],
+      "issues": ["MA 522 is mentioned as the one 6-credit course, but it isn't in the basket list."]
+    },
+    {
+      "id": "mech",
+      "name": "Mechanical Engineering",
+      "offeredBy": "Department of Mechanical Engineering",
+      "prefixes": ["ME"],
+      "doc": "https://drive.google.com/file/d/1tzOlFZyw3EivNsszTORF0WoMT-aXVNO-/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": ["Any 5 of the 6 basket courses, 6 credits each (from the 2024 batch on).", "No separate core and elective split."],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor course basket (any 5)",
+          "min": 5,
+          "items": [
+            ["ME 209", "Thermodynamics", { "when": "Semester 3" }],
+            ["ME 219", "Fluid Mechanics", { "when": "Semester 4" }],
+            ["ME 223", "Solid Mechanics and Strength of Materials", { "when": "Semester 3" }],
+            ["ME 230", "Mechanical Processing of Materials", { "when": "Semester 4" }],
+            ["ME 338 / ME 323", "Thermal and Chemical Processing of Materials", { "when": "Semester 5" }],
+            ["ME 444", "Analysis and Design of Mechanical Systems", { "when": "Semester 4" }]
+          ]
+        }
+      ],
+      "issues": ["Thermal and Chemical Processing of Materials is ME 323 in the semester table and ME 338 in the minor list."]
+    },
+    {
+      "id": "nuc",
+      "name": "Nuclear Engineering",
+      "offeredBy": "Departments of Mechanical Engineering and of Energy Science and Engineering",
+      "prefixes": [],
+      "doc": "https://drive.google.com/file/d/1yLoTl_cq7i3IYe9HRLsZq-eS-FoBVvWj/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "5 theory courses of 6 credits each: 3 core courses and 2 electives.",
+        "Core courses are spread over minor semesters 1–3; electives over minor semesters 2–4, together or in two semesters.",
+        "Pick electives from the Autumn or Spring basket for the semester they run in."
+      ],
+      "baskets": [
+        { "id": "core", "name": "Core (all 3)", "all": true, "items": [["ME 695", "Introduction to Nuclear Engineering"], ["EN 613 / ME 729", "Nuclear Reactor Theory / Nuclear Reactor Analysis"], ["ME 6120", "Nuclear Measurements"]] },
+        {
+          "id": "aut",
+          "name": "Autumn electives",
+          "sem": "Autumn",
+          "items": [
+            ["AE 647", "Plasma Physics for Engineers"],
+            ["ME 704", "Computational Methods in Thermal and Fluid Engg."],
+            ["ME 6113", "Computational Modelling for Nuclear Applications"],
+            ["ME 662", "Convective Heat Transfer"],
+            ["EN 618", "Energy System Modelling"],
+            ["EN 606", "Energy Resources Economics"]
+          ]
+        },
+        { "id": "spr", "name": "Spring electives", "sem": "Spring", "items": [["ME 699", "MHD"], ["ME 738", "Nuclear Reactor Thermal Hydraulics"], ["ME 666", "HX Design"], ["EN 642", "Power Generation"]] }
+      ],
+      "electives": 2
+    },
+    {
+      "id": "phy",
+      "name": "Physics",
+      "offeredBy": "Department of Physics",
+      "prefixes": ["PH"],
+      "doc": "https://drive.google.com/file/d/1QtlZJVl4FSxEXdiemL2bBURBIEUsttYX/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "PH 251, PH 252 and PH 253 are compulsory.",
+        "Two more courses: PH 352, PH 353 or eligible department electives.",
+        "Check which semester a course runs in, and its eligibility, before registering.",
+        "Retagging as per Institute rules."
+      ],
+      "baskets": [
+        { "id": "core", "name": "Compulsory courses", "all": true, "items": [["PH 251", "Classical Mechanics"], ["PH 252", "Introduction to Quantum Mechanics"], ["PH 253", "Thermal and Statistical Physics"]] },
+        { "id": "other", "name": "Other minor courses", "items": [["PH 352", "Introduction to Condensed Matter Physics"], ["PH 353", "Light Matter Interaction"]] },
+        {
+          "id": "aut",
+          "name": "Department electives, Autumn",
+          "sem": "Autumn",
+          "items": [
+            ["PH 505", "Introduction to Nuclear and Particle Physics"],
+            ["PH 515", "Introduction to Atomic and Molecular Physics"],
+            ["PH 517", "Methods in Analytical Techniques"],
+            ["PH 523", "Quantum Mechanics III"],
+            ["PH 534", "Quantum Information and Computing"],
+            ["PH 543", "Advanced Statistical Mechanics"],
+            ["PH 549", "Physics of Biological Systems"],
+            ["PH 556", "Astrophysics"],
+            ["PH 557", "Theoretical Condensed Matter Physics"],
+            ["PH 561", "Ultrafast Sciences"],
+            ["PH 563", "Group Theory Methods in Physics"],
+            ["PH 565", "Semiconductor Physics"],
+            ["PH 567", "Nonlinear Dynamics"],
+            ["PH 569", "Applied Solid State Physics"],
+            ["PH 571", "Experimental Techniques in Soft Matter Physics"],
+            ["PH 575", "Nanoscience: Fundamentals to Fabrication"],
+            ["PH 813", "Advanced Topics in Astro-Particle Physics"],
+            ["PH 815", "Standard Model of Particle Physics"],
+            ["PH 817", "Specialized Topics in QFT and Beyond Standard Model Physics"],
+            ["PH 821", "Gravitational Wave Physics and Astronomy"]
+          ]
+        },
+        {
+          "id": "spr",
+          "name": "Department electives, Spring",
+          "sem": "Spring",
+          "items": [
+            ["PH 500", "Thin Film Physics and Technology"],
+            ["PH 530", "Light Matter Interaction"],
+            ["PH 540", "Elementary Particle Physics"],
+            ["PH 544", "General Theory of Relativity"],
+            ["PH 546", "Quantum Optics"],
+            ["PH 550", "Soft Matter Physics"],
+            ["PH 554", "Computational Many Body Physics"],
+            ["PH 562", "Continuum Mechanics"],
+            ["PH 564", "Methods in Experimental Nuclear and Particle Physics"],
+            ["PH 566", "Advanced Simulation Techniques in Physics"],
+            ["PH 572", "Special Topics in Elementary Particle Physics"],
+            ["PH 574", "Physics of Semiconductor Devices"],
+            ["PH 576", "Nanoscale Quantum Transport"],
+            ["PH 578", "Nanodevices and Applications"],
+            ["PH 580", "Magnetism and Superconductivity"],
+            ["PH 582", "Geometry and Topology in Quantum Matter"],
+            ["PH 601", "Advanced Quantum Information and Computation"],
+            ["PH 818", "Relativistic Cosmology"]
+          ]
+        }
+      ],
+      "electives": 2,
+      "issues": ["PH 353 and PH 530 have the same name, Light Matter Interaction; check with the department whether both can count."]
+    },
+    {
+      "id": "robo",
+      "name": "Robotics",
+      "offeredBy": "Department of Mechanical Engineering (anchor)",
+      "prefixes": [],
+      "doc": "https://drive.google.com/file/d/1ggFegqOFTUpRgR14gqab3FBK8DrLUTSm/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "For UG students from the 2022 batch on.",
+        "5 theory courses of 6 credits, or 4 theory courses plus a 6-credit robotics mini-project (alone or in a team of ideally up to 3).",
+        "At least 1 and at most 3 theory courses from each basket.",
+        "Equivalent courses (EE 309 / ME 311; AE 308 / EE 302 / ME 779; CS 684 / EE 712) and courses with significant overlap can't both count.",
+        "Credits counted here can't also count for a major, honors or another minor."
+      ],
+      "oneOf": [["EE 309", "ME 311"], ["AE 308", "EE 302", "ME 779"], ["CS 684", "EE 712"]],
+      "baskets": [
+        {
+          "id": "mech",
+          "name": "Design and Analysis of Mechatronic Systems",
+          "min": 1,
+          "max": 3,
+          "items": [
+            ["AE 305", "Flight Mechanics II"],
+            ["AE 667", "Rotary Wing Aerodynamics"],
+            ["EE 309", "Microprocessors"],
+            ["ME 311", "Microprocessor and Automatic Control"],
+            ["ME 402", "Mechatronics II"],
+            ["ME 604", "Robotics"],
+            ["ME 6102", "Design of Mechatronic Systems"],
+            ["ME 6114", "Joint Biomechanics"],
+            ["ME 748", "Computer Aided Simulation of Machines"],
+            ["SC 634", "Introduction to Mobile Robotics"],
+            ["SC 635", "Advanced Topics in Mobile Robotics"]
+          ]
+        },
+        {
+          "id": "gnc",
+          "name": "Guidance, Navigation and Controls",
+          "min": 1,
+          "max": 3,
+          "items": [
+            ["AE 308", "Control Theory"],
+            ["AE 410", "Navigation and Guidance"],
+            ["AE 666", "Adaptive and Learning Control Systems"],
+            ["AE 690", "Control System Design Techniques"],
+            ["AE 700", "Guidance & Control of UAVs"],
+            ["AE 712", "Flight Dynamics and Control"],
+            ["CS 747", "Foundations of Intelligent and Learning Agents"],
+            ["EE 302", "Control Systems"],
+            ["EE 622", "Optimal Control Systems"],
+            ["ME 639", "Linear Systems Theory"],
+            ["ME 779", "Control Systems"],
+            ["SC 618", "Geometric and Analytic Dynamics"],
+            ["SC 624", "Differential Geometric Techniques in Control"],
+            ["SC 627", "Motion Planning & Coordination of Autonomous Vehicles"],
+            ["SC 633", "Geometric and Analytical Aspects of Optimal Control"],
+            ["SC 649", "Embedded Control & Robotics"],
+            ["SC 651", "Estimation on Lie Groups"]
+          ]
+        },
+        {
+          "id": "sense",
+          "name": "Sensors, Actuators and Embedded Systems",
+          "min": 1,
+          "max": 3,
+          "items": [
+            ["CS 663", "Fundamentals of Digital Image Processing"],
+            ["CS 684", "Embedded Systems"],
+            ["CS 763", "Computer Vision"],
+            ["EE 610", "Image Processing"],
+            ["EE 617", "Sensors In Instrumentation"],
+            ["EE 657", "Electric Drives"],
+            ["EE 6104", "Internet of Things"],
+            ["EE 712", "Embedded System Design"]
+          ]
+        }
+      ],
+      "issues": ["EE 302 is called Control Systems here and Control Engineering in the Electrical minor."]
+    },
+    {
+      "id": "stats",
+      "name": "Statistics",
+      "offeredBy": "Department of Mathematics",
+      "prefixes": ["SI"],
+      "doc": "https://drive.google.com/file/d/1RQbbWzRox2LPiTAsRmwCct_grFJ5B44f/view",
+      "credits": 30,
+      "rules": [
+        "At most 20 selected B.Tech. students.",
+        "To count, a course must be registered with the M tag in pre-registration. Electives and ALCs can't be retagged to M.",
+        "M-tagged courses can be retagged to ALCs or electives, at the HOD's discretion."
+      ],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor course basket",
+          "items": [["SI 427", "Probability I"], ["SI 424", "Statistical Inference I"], ["SI 422", "Regression Analysis"], ["SI 404", "Applied Stochastic Processes"], ["SI 527", "Introduction to Derivative Pricing"]]
+        }
+      ],
+      "issues": ["The guide doesn't say how many of the five courses you need or their credits."]
+    },
+    {
+      "id": "syscon",
+      "name": "Systems and Control",
+      "offeredBy": "Systems and Control Group",
+      "prefixes": ["SC"],
+      "doc": "https://drive.google.com/file/d/1qfEowMvdHcXSlYS06ORgXxxqT9kBu-9_/view",
+      "credits": 30,
+      "courses": 5,
+      "rules": [
+        "5 courses of 6 credits each (from the 2025 batch).",
+        "2 core courses from the core basket (typically semesters 3–5), then 3 electives from the full SC basket (typically semesters 6–8).",
+        "No course equivalences."
+      ],
+      "baskets": [
+        {
+          "id": "core",
+          "name": "Minor core basket (any 2)",
+          "min": 2,
+          "items": [
+            ["SC 602", "Control of Nonlinear Dynamical Systems"],
+            ["SC 607", "Optimisation"],
+            ["SC 625", "Systems Theory"],
+            ["SC 639", "Mathematical Structures for Control"],
+            ["SC 645", "Intelligent and Feedback Control"],
+            ["SC 655", "Random Processes in Learning and Control"]
+          ]
+        },
+        {
+          "id": "el",
+          "name": "Minor elective basket (any 3)",
+          "min": 3,
+          "note": "Includes the core courses you don't count as core.",
+          "items": [
+            ["SC 601", "Modelling and Identification of Dynamical Systems"],
+            ["SC 602", "Control of Nonlinear Dynamical Systems"],
+            ["SC 605", "Optimization-based Control of Stochastic Systems"],
+            ["SC 607", "Optimisation"],
+            ["SC 617", "Adaptive Control Theory"],
+            ["SC 620", "Automation and Feedback Control"],
+            ["SC 623", "Optimal and Robust Control"],
+            ["SC 625", "Systems Theory"],
+            ["SC 627", "Motion Planning and Coordination of Autonomous Vehicles"],
+            ["SC 628", "Guidance Strategies for Autonomous Vehicles"],
+            ["SC 630", "Variable Structure and Sliding Mode Control"],
+            ["SC 631", "Games and Information"],
+            ["SC 634", "Introduction to Mobile Robotics"],
+            ["SC 635", "Advance Topics in Mobile Robotics"],
+            ["SC 636", "Theory of Output Regulation"],
+            ["SC 637", "Sparsity Methods in Systems and Control"],
+            ["SC 639", "Mathematical Structures for Control"],
+            ["SC 645", "Intelligent and Feedback Control"],
+            ["SC 646", "Distributed Optimization and Machine Learning"],
+            ["SC 649", "Embedded Control and Robotics"],
+            ["SC 652", "Statistical Learning and Sequential Prediction"],
+            ["SC 653", "Optimisation for Large Scale Machine Learning"],
+            ["SC 655", "Random Processes in Learning and Control"],
+            ["SC 657", "Introduction to Machine Learning and Statistics"],
+            ["SC 659", "Robotics 1: Modelling and Control"],
+            ["SC 660", "Data-Driven Control and Optimization"],
+            ["SC 661", "Robotics 2: Perception and Control"]
+          ]
+        }
+      ]
+    }
+  ]
+}

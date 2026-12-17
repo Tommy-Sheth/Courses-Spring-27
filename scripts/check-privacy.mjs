@@ -18,6 +18,8 @@ const PATTERNS = {
   email: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
   "phone number": /(?<![\d.])(?:\+91[- ]?)?[6-9]\d{9}(?![\d.])/g,
 };
+/** Known-safe text that would otherwise match: the tab id in the public C-MInDS elective list link. */
+const SAFE = ["gid=919865869"];
 const LETTERS = ["AP", "AA", "AB", "BB", "BC", "CC", "CD", "DD", "FR", "FF"];
 
 export async function checkPrivacy(dir) {
@@ -25,8 +27,9 @@ export async function checkPrivacy(dir) {
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith(".json"));
   for (const f of files) {
     const text = await fs.readFile(path.join(dir, f), "utf-8");
+    const scan = SAFE.reduce((t, safe) => t.split(safe).join(""), text);
     for (const [what, re] of Object.entries(PATTERNS)) {
-      const hits = [...new Set(text.match(re) ?? [])];
+      const hits = [...new Set(scan.match(re) ?? [])];
       if (hits.length) problems.push(`${f}: ${hits.length} ${what}(s), e.g. ${hits.slice(0, 3).join(", ")}`);
     }
     if (f === "grades.json") {
@@ -43,7 +46,7 @@ export async function checkPrivacy(dir) {
   if (problems.length) {
     throw new Error(`Privacy check failed. Nothing is safe to publish until these are gone:\n  ${problems.join("\n  ")}`);
   }
-  console.log(`privacy check: ${files.join(", ")} contain no roll numbers, emails, phone numbers or small-class grades`);
+  console.log(`privacy check: ${files.join(", ")} contain no roll numbers, ID numbers, emails, phone numbers or small-class grades`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

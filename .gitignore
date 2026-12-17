@@ -7,3 +7,6 @@ npm-debug.log*
 
 # raw ASC export (only public/data/*.json is needed for the site)
 data/asc/
+
+# text of the SSS minor documents, used only by scripts/minors.mjs checks
+data/source/minors-src.txt
