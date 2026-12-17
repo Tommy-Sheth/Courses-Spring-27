@@ -2,14 +2,17 @@
 import { useMemo, useState } from "react";
 import type { Data, PreregEntry } from "@/lib/data";
 import { profKey } from "@/lib/data";
-import { failRate, fmtMean, fmtPct, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import type { useCompare } from "@/lib/compare";
+import { failRate, fmtMean, fmtPct, letterTotal, meanGrade, medianGrade, mergeCounts } from "@/lib/grades";
 import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile } from "@/lib/profile";
 import { href } from "@/lib/route";
-import { sectionSessions, slotLabel } from "@/lib/slots";
+import { DAYS, fmtTime, sectionSessions, slotLabel } from "@/lib/slots";
 import type { Course, Offering, RoundRule, WhoMatch, WhoRule } from "@/lib/types";
+import { reportUrl } from "./Disclaimer";
 import { EligBox } from "./Elig";
+import { CountsToward } from "./MinorsView";
 import { GradeBars, GradeStrip } from "./GradeStrip";
 import { WeekGrid } from "./WeekGrid";
 
@@ -21,6 +24,18 @@ export function sectionName(c: Course, i: number) {
   if (!s) return "";
   const who = s.instructors.join(", ") || "instructor not listed";
   return `${s.division ? s.division + ": " : ""}slot ${slotLabel(s.slots)}, ${who}`;
+}
+
+/** "Mon Thu 9:30–10:25, Wed 11:05–12:30" */
+export function sessionText(sec: Course["sections"][number]) {
+  const groups = new Map<string, number[]>();
+  for (const s of sectionSessions(sec)) {
+    const k = `${fmtTime(s.start)}–${fmtTime(s.end)}`;
+    groups.set(k, [...(groups.get(k) ?? []), s.day]);
+  }
+  return [...groups]
+    .map(([t, days]) => `${[...new Set(days)].sort().map((d) => DAYS[d]).join(" ")} ${t}`)
+    .join(", ");
 }
 
 export function Names({ names }: { names: string[] }) {
@@ -228,6 +243,7 @@ export function CourseDetail({
   plan,
   profile,
   hide,
+  compare,
   onDetails,
   link,
   onClose,
@@ -237,14 +253,21 @@ export function CourseDetail({
   plan: Plan;
   profile: ProfileApi;
   hide: ReturnType<typeof useHidden>;
+  compare: ReturnType<typeof useCompare>;
   onDetails: () => void;
   link: (code: string) => string;
   onClose: () => void;
 }) {
   const offerings = useMemo(() => data.offeringsByCode.get(course.code) ?? [], [data, course.code]);
   const graded = useMemo(() => offerings.filter((o) => !o.small), [offerings]);
-  const combined = useMemo(() => mergeCounts(graded.map((o) => o.counts)), [graded]);
-  const [view, setView] = useState<"semester" | "combined">("semester");
+  const [semPick, setSemPick] = useState("");
+  const [profPick, setProfPick] = useState("");
+  const profOptions = useMemo(() => [...new Map(graded.flatMap((o) => o.instructors.map((n) => [profKey(n), n] as const))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [graded]);
+  const chosen = useMemo(
+    () => graded.filter((o) => (!semPick || o.semKey === semPick) && (!profPick || o.instructors.some((n) => profKey(n) === profPick))),
+    [graded, semPick, profPick],
+  );
+  const combined = useMemo(() => mergeCounts(chosen.map((o) => o.counts)), [chosen]);
   const inPlan = plan.plan.find((p) => p.code === course.code);
   const [pick, setPick] = useState(inPlan?.section ?? 0);
   const sec = course.sections[pick] ?? course.sections[0];
@@ -259,70 +282,92 @@ export function CourseDetail({
         <button type="button" className="link detail__close" onClick={onClose}>
           Close
         </button>
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <span>{data.catalog.meta.semester}</span> <span aria-hidden>›</span> <span>{course.dept}</span> <span aria-hidden>›</span> <span>{course.code}</span>
+        </nav>
         <p className="detail__code">{course.code}</p>
         <h2 id="detail-title">{course.name}</h2>
         <p className="detail__facts">
           {[course.dept, course.credits ? `${course.credits} credits` : null, course.type, course.category?.replace(/\.$/, "")].filter(Boolean).join(", ")}
         </p>
+        <CountsToward data={data} code={course.code} />
+        <p className="detail__tools">
+          <button type="button" className="link" onClick={() => compare.toggle(course.code)} aria-pressed={compare.has(course.code)}>
+            {compare.has(course.code) ? "Comparing ✓" : `Compare${compare.codes.length ? ` (${compare.codes.length}/3)` : ""}`}
+          </button>
+          {compare.codes.length > 0 && (
+            <a href={href({ tab: "compare", codes: compare.has(course.code) ? compare.codes : [...compare.codes.slice(-2), course.code] })}>Open comparison</a>
+          )}
+        </p>
         <HideLine course={course} hide={hide} />
       </header>
 
       <section className="detail__block">
-        <div className="detail__plan">
-          {course.sections.length > 1 && (
-            <label className="field">
-              <span>Section ({course.sections.length})</span>
-              <select
-                value={pick}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setPick(v);
-                  if (inPlan) plan.setSection(course.code, v);
-                }}
-              >
-                {course.sections.map((_, i) => (
-                  <option key={i} value={i}>
-                    {sectionName(course, i)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+        <div className="detail__row">
+          <h3>This semester</h3>
           {inPlan ? (
-            <button type="button" className="btn btn--quiet" onClick={() => plan.remove(course.code)}>
+            <button type="button" className="btn btn--quiet btn--small" onClick={() => plan.remove(course.code)}>
               Remove from plan
             </button>
           ) : (
-            <button type="button" className="btn" onClick={() => plan.add(course.code, pick)}>
+            <button type="button" className="btn btn--small" onClick={() => plan.add(course.code, pick)}>
               Add to plan
             </button>
           )}
         </div>
-        {sec && (
-          <>
-            <dl className="kv">
-              <dt>Slot</dt>
-              <dd>{slotLabel(sec.slots)}</dd>
-              <dt>Taught by</dt>
-              <dd>
-                <Names names={sec.instructors} />
-              </dd>
-              {sec.venue && (
-                <>
-                  <dt>Venue</dt>
-                  <dd>{sec.venue.replace(/^Class Room\s*:\s*/i, "")}</dd>
-                </>
-              )}
-              {sec.limit ? (
-                <>
-                  <dt>Registration limit</dt>
-                  <dd>{sec.limit}</dd>
-                </>
-              ) : null}
-            </dl>
-            {blocks.length > 0 && <WeekGrid blocks={blocks} compact />}
-          </>
+        {course.sections.length === 0 ? (
+          <p className="muted">ASC lists no sections.</p>
+        ) : (
+          <div className="scrollx">
+            <table className="sections">
+              <thead>
+                <tr>
+                  {course.sections.length > 1 && (
+                    <th>
+                      <span className="sr">Use</span>
+                    </th>
+                  )}
+                  <th>Section</th>
+                  <th>Slot</th>
+                  <th>Days and times</th>
+                  <th>Venue</th>
+                  <th>Professors</th>
+                  <th>Limit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {course.sections.map((s, i) => (
+                  <tr key={i} className={i === pick ? "is-on" : ""}>
+                    {course.sections.length > 1 && (
+                      <td>
+                        <input
+                          type="radio"
+                          name={`sec-${course.code}`}
+                          checked={i === pick}
+                          onChange={() => {
+                            setPick(i);
+                            if (inPlan) plan.setSection(course.code, i);
+                          }}
+                          aria-label={`Use ${sectionName(course, i)}`}
+                        />
+                      </td>
+                    )}
+                    <td>{s.division || (course.sections.length > 1 ? i + 1 : "–")}</td>
+                    <td>{slotLabel(s.slots)}</td>
+                    <td>{sessionText(s) || "–"}</td>
+                    <td>{s.venue ? s.venue.replace(/^Class Room\s*:\s*/i, "") : "–"}</td>
+                    <td>
+                      <Names names={s.instructors} />
+                    </td>
+                    <td>{s.limit || "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+        {course.sections.length > 1 && <p className="fine">The week below shows the chosen section{inPlan ? "; choosing another updates your plan" : ""}.</p>}
+        {blocks.length > 0 && <WeekGrid blocks={blocks} compact />}
       </section>
 
       <section className="detail__block">
@@ -394,55 +439,80 @@ export function CourseDetail({
       </section>
 
       <section className="detail__block">
-        <div className="detail__row">
-          <h3>Grading history</h3>
-          {graded.length > 1 && (
-            <div className="seg" role="group" aria-label="Grading view">
-              <button type="button" aria-pressed={view === "semester"} onClick={() => setView("semester")}>
-                By semester
-              </button>
-              <button type="button" aria-pressed={view === "combined"} onClick={() => setView("combined")}>
-                All combined
-              </button>
-            </div>
-          )}
-        </div>
+        <h3>Grading history</h3>
         {offerings.length === 0 ? (
           <p className="muted">No grading statistics on record for {course.code} since Autumn 2022.</p>
-        ) : view === "combined" && graded.length > 1 ? (
-          <>
-            <p className="stat">
-              <b>{fmtMean(meanGrade(combined))}</b> mean grade point across {letterTotal(combined)} students in {graded.length} semesters, {fmtPct(failRate(combined))} FR or FF
-            </p>
-            <GradeBars counts={combined} />
-          </>
         ) : (
-          <ol className="history">
-            {offerings.map((o) => (
-              <li key={o.semKey}>
-                <div className="history__top">
-                  <b>{o.semester}</b>
-                  <span className="history__mean">{o.small ? "" : fmtMean(meanGrade(o.counts))}</span>
-                </div>
-                {o.small ? (
-                  <p className="history__small">Fewer than {minClass} students: grades hidden for privacy</p>
-                ) : (
-                  <GradeStrip counts={o.counts} size="large" label={o.semester} />
-                )}
-                <div className="history__meta">
-                  <span>{o.instructors.length ? <Names names={o.instructors} /> : "Instructor not recorded"}</span>
-                  {!o.small && (
-                    <span>
-                      {letterTotal(o.counts)} students, {fmtPct(failRate(o.counts))} fail
-                    </span>
+          <>
+            {graded.length > 0 && (
+              <>
+                <div className="gfilter">
+                  <select value={semPick} onChange={(e) => setSemPick(e.target.value)} aria-label="Semester">
+                    <option value="">All semesters ({graded.length})</option>
+                    {graded.map((o) => (
+                      <option key={o.semKey} value={o.semKey}>
+                        {o.semester}
+                      </option>
+                    ))}
+                  </select>
+                  {profOptions.length > 1 && (
+                    <select value={profPick} onChange={(e) => setProfPick(e.target.value)} aria-label="Professor">
+                      <option value="">All professors</option>
+                      {profOptions.map(([k, n]) => (
+                        <option key={k} value={k}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 </div>
-              </li>
-            ))}
-          </ol>
+                {chosen.length === 0 ? (
+                  <p className="muted">No semester matches both choices.</p>
+                ) : (
+                  <>
+                    <p className="stat">
+                      Mean <b>{fmtMean(meanGrade(combined))}</b> · Median <b>{medianGrade(combined) ?? "–"}</b> · Fail <b>{fmtPct(failRate(combined))}</b> ·{" "}
+                      {letterTotal(combined)} grades over {chosen.length} {chosen.length === 1 ? "semester" : "semesters"}
+                    </p>
+                    <GradeBars counts={combined} />
+                  </>
+                )}
+              </>
+            )}
+            <h4>Semester by semester</h4>
+            <ol className="history">
+              {offerings.map((o) => (
+                <li key={o.semKey}>
+                  <div className="history__top">
+                    <b>{o.semester}</b>
+                    <span className="history__mean">{o.small ? "" : fmtMean(meanGrade(o.counts))}</span>
+                  </div>
+                  {o.small ? (
+                    <p className="history__small">Fewer than {minClass} students: grades hidden for privacy</p>
+                  ) : (
+                    <GradeStrip counts={o.counts} size="large" label={o.semester} />
+                  )}
+                  <div className="history__meta">
+                    <span>{o.instructors.length ? <Names names={o.instructors} /> : "Instructor not recorded"}</span>
+                    {!o.small && (
+                      <span>
+                        {letterTotal(o.counts)} students, {fmtPct(failRate(o.counts))} fail
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
         )}
         {offerings.length > 0 && <ByProfessor course={course} offerings={offerings} />}
       </section>
+      <p className="fine detail__report">
+        Checks here are a guide: confirm on ASC.{" "}
+        <a href={reportUrl(course.code)} target="_blank" rel="noreferrer noopener">
+          Something wrong? Report a mistake
+        </a>
+      </p>
     </article>
   );
 }

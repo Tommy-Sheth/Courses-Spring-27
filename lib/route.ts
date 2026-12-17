@@ -9,7 +9,10 @@ export type Route =
   | { tab: "courses"; code?: string; query?: string; slot?: string }
   | { tab: "professors"; prof?: string }
   | { tab: "planner" }
-  | { tab: "prereg"; query?: string };
+  | { tab: "prereg"; query?: string }
+  | { tab: "minors"; minor?: string }
+  | { tab: "compare"; codes?: string[] }
+  | { tab: "about" };
 
 export function parseHash(hash: string): Route {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
@@ -17,6 +20,9 @@ export function parseHash(hash: string): Route {
   if (parts[0] === "professors") return { tab: "professors", prof: parts[1] || undefined };
   if (parts[0] === "planner") return { tab: "planner" };
   if (parts[0] === "prereg") return { tab: "prereg", query };
+  if (parts[0] === "minors") return { tab: "minors", minor: parts[1] || undefined };
+  if (parts[0] === "compare") return { tab: "compare", codes: new URLSearchParams(query).getAll("c").slice(0, 3) };
+  if (parts[0] === "about") return { tab: "about" };
   return { tab: "courses", code: parts[1] || undefined, query };
 }
 
@@ -24,6 +30,14 @@ export function href(r: Route) {
   if (r.tab === "professors") return `#/professors${r.prof ? "/" + encodeURIComponent(r.prof) : ""}`;
   if (r.tab === "planner") return "#/planner";
   if (r.tab === "prereg") return `#/prereg${r.query ? "?" + r.query : ""}`;
+  if (r.tab === "minors") return `#/minors${r.minor ? "/" + encodeURIComponent(r.minor) : ""}`;
+  if (r.tab === "about") return "#/about";
+  if (r.tab === "compare") {
+    const q = new URLSearchParams();
+    (r.codes ?? []).forEach((c) => q.append("c", c));
+    const qs = q.toString();
+    return `#/compare${qs ? "?" + qs : ""}`;
+  }
   const q = new URLSearchParams(r.query ?? "");
   if (r.slot) q.set("slot", r.slot);
   const qs = q.toString();

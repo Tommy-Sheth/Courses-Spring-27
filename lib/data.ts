@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { Catalog, Course, Grades, Offering, PreregCourse, PreregData, PreregGroup, Professor } from "./types";
+import type { Catalog, Changes, Course, Grades, Minor, MinorBasket, MinorsData, Offering, PreregCourse, PreregData, PreregGroup, Professor } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -14,12 +14,17 @@ export function profKey(name: string) {
 }
 
 export type PreregEntry = { group: PreregGroup; course: PreregCourse };
+export type MinorEntry = { minor: Minor; basket: MinorBasket };
 
 export type Data = {
   catalog: Catalog;
   grades: Grades;
   prereg: PreregData | null;
   preregByCode: Map<string, PreregEntry[]>;
+  minors: MinorsData | null;
+  /** which minor baskets list a course */
+  minorsByCode: Map<string, MinorEntry[]>;
+  changes: Changes | null;
   /** Department name for a code prefix ("CS" → "Computer Science and Engineering"), from running courses. */
   deptOfPrefix: Map<string, string>;
   /** Every programme and department name the eligibility rules use, for the "My details" form. */
@@ -35,7 +40,8 @@ export type Data = {
 
 export const prefixOf = (code: string) => code.match(/^[A-Z]+/)?.[0] ?? code;
 
-function index(catalog: Catalog, grades: Grades, prereg: PreregData | null): Data {
+/** Builds the lookups the site uses. Exported for tests. */
+export function index(catalog: Catalog, grades: Grades, prereg: PreregData | null, minors: MinorsData | null, changes: Changes | null): Data {
   const byCode = new Map(catalog.courses.map((c) => [c.code, c]));
   const offeringsByCode = new Map<string, Offering[]>();
   for (const o of grades.offerings) {
@@ -77,6 +83,15 @@ function index(catalog: Catalog, grades: Grades, prereg: PreregData | null): Dat
 
   const preregByCode = new Map<string, PreregEntry[]>();
   for (const group of prereg?.groups ?? []) for (const course of group.courses) preregByCode.set(course.code, [...(preregByCode.get(course.code) ?? []), { group, course }]);
+  const minorsByCode = new Map<string, MinorEntry[]>();
+  for (const minor of minors?.minors ?? [])
+    for (const basket of minor.baskets)
+      for (const it of basket.items)
+        for (const code of it.codes) {
+          const list = minorsByCode.get(code) ?? [];
+          if (!list.some((e) => e.minor.id === minor.id)) list.push({ minor, basket });
+          minorsByCode.set(code, list);
+        }
   const deptOfPrefix = new Map<string, string>();
   for (const c of catalog.courses) if (!deptOfPrefix.has(prefixOf(c.code))) deptOfPrefix.set(prefixOf(c.code), c.dept);
 
@@ -102,6 +117,9 @@ function index(catalog: Catalog, grades: Grades, prereg: PreregData | null): Dat
     grades,
     prereg,
     preregByCode,
+    minors,
+    minorsByCode,
+    changes,
     deptOfPrefix,
     programs: [...programs].sort(),
     profileDepts: [...profileDepts].filter(Boolean).sort(),
@@ -115,7 +133,7 @@ function index(catalog: Catalog, grades: Grades, prereg: PreregData | null): Dat
 }
 
 export function useData() {
-  const [raw, setRaw] = useState<{ catalog: Catalog; grades: Grades; prereg: PreregData | null } | null>(null);
+  const [raw, setRaw] = useState<{ catalog: Catalog; grades: Grades; prereg: PreregData | null; minors: MinorsData | null; changes: Changes | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     Promise.all([
@@ -126,14 +144,16 @@ export function useData() {
       fetch(`${BASE}/data/grades.json`)
         .then((r) => (r.ok ? r.json() : { meta: { updated: "", semesters: [] }, offerings: [] }))
         .catch(() => ({ meta: { updated: "", semesters: [] }, offerings: [] })),
-      fetch(`${BASE}/data/prereg.json`)
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
+      ...["prereg", "minors", "changes"].map((f) =>
+        fetch(`${BASE}/data/${f}.json`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ),
     ])
-      .then(([catalog, grades, prereg]) => setRaw({ catalog, grades, prereg }))
+      .then(([catalog, grades, prereg, minors, changes]) => setRaw({ catalog, grades, prereg, minors, changes }))
       .catch((e) => setError(String(e.message ?? e)));
   }, []);
-  const data = useMemo(() => (raw ? index(raw.catalog, raw.grades, raw.prereg) : null), [raw]);
+  const data = useMemo(() => (raw ? index(raw.catalog, raw.grades, raw.prereg, raw.minors, raw.changes) : null), [raw]);
   return { data, error };
 }
 

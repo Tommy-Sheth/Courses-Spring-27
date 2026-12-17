@@ -5,9 +5,12 @@ import { allInstructors, profKey } from "@/lib/data";
 import { buildIcs, download, timetablePng, type ExportItem } from "@/lib/export";
 import { failRate, fmtMean, fmtPct, meanGrade, mergeCounts } from "@/lib/grades";
 import { planFromHash, planToParam, type usePlan } from "@/lib/plan";
+import type { useProfile } from "@/lib/profile";
 import { go, href } from "@/lib/route";
 import { overlaps, sectionSessions, sectionsClash, slotLabel } from "@/lib/slots";
+import { Builder, CorePicker, RolePick } from "./Builder";
 import { sectionName } from "./CourseDetail";
+import { MinorProgressSummary } from "./MinorsView";
 import { GradeStrip } from "./GradeStrip";
 import { WeekGrid, type Block } from "./WeekGrid";
 
@@ -15,7 +18,7 @@ type Plan = ReturnType<typeof usePlan>;
 
 const COLORS = ["#2E6FBF", "#1F8A70", "#8A5CC2", "#B9741A", "#B84A7A", "#3B7F9E", "#6E7F2A", "#8C5A3C", "#5A6FD6", "#A14F3B"];
 
-export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash: string }) {
+export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Data; plan: Plan; profile: ReturnType<typeof useProfile>; hash: string; onDetails: () => void }) {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [first, setFirst] = useState("2027-01-04");
@@ -177,6 +180,8 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
           )}
         </div>
 
+        <CorePicker data={data} plan={plan} profile={profile} onDetails={onDetails} />
+
         <div className="totals">
           <span>
             <b>{credits}</b> credits{unknownCredits ? ` (${unknownCredits} without credit data)` : ""}
@@ -207,6 +212,7 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
                       </a>
                       <span className="plan__cr">{it.course.credits ? `${it.course.credits} cr` : ""}</span>
                     </div>
+                    <RolePick code={it.code} role={it.role ?? "must"} onChange={(r) => plan.setRole(it.code, r)} />
                     <dl className="plan__facts">
                       <dt>Slot</dt>
                       <dd>{slotLabel(it.sec.slots)}</dd>
@@ -279,6 +285,10 @@ export function PlannerView({ data, plan, hash }: { data: Data; plan: Plan; hash
           </div>
         )}
         <p className="fine">The list is in your priority order. Reorder with the arrows before you enter courses on ASC.</p>
+
+        <MinorProgressSummary data={data} plan={plan} profile={profile} />
+
+        <Builder data={data} plan={plan} />
 
         {items.length > 0 && (
           <div className="export">

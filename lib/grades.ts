@@ -43,3 +43,15 @@ export function fmtPct(x: number | null) {
   const p = x * 100;
   return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
+
+/** The grade of the middle student (letter grades only). */
+export function medianGrade(counts: Record<string, number>): Grade | null {
+  const n = letterTotal(counts);
+  if (!n) return null;
+  let seen = 0;
+  for (const g of GRADE_ORDER) {
+    seen += counts[g] ?? 0;
+    if (seen >= n / 2) return g;
+  }
+  return null;
+}

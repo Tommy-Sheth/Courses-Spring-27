@@ -13,7 +13,8 @@ export const EMPTY_PROFILE: Profile = { program: "", dept: "", batch: "", standi
 function read(): Profile {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return v && typeof v === "object" ? { ...EMPTY_PROFILE, ...v, done: Array.isArray(v.done) ? v.done.filter((x: unknown) => typeof x === "string") : [] } : EMPTY_PROFILE;
+    const strings = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
+    return v && typeof v === "object" ? { ...EMPTY_PROFILE, ...v, done: strings(v.done), minors: strings(v.minors) } : EMPTY_PROFILE;
   } catch {
     return EMPTY_PROFILE;
   }
@@ -43,7 +44,7 @@ export function useProfile() {
   return { profile, update, clear, ready, has: !profileIsEmpty(profile) };
 }
 
-export const profileIsEmpty = (p: Profile) => !p.program && !p.dept && !p.batch && !p.standing && !p.cpi && p.done.length === 0;
+export const profileIsEmpty = (p: Profile) => !p.program && !p.dept && !p.batch && !p.standing && !p.cpi && p.done.length === 0 && !(p.minors ?? []).length;
 
 /** Course codes in any text, normalised to the site's form ("cs213" → "CS 213", "CS6011" → "CS 6011"). */
 export function codesIn(text: string): string[] {

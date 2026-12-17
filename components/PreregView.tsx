@@ -184,9 +184,15 @@ export function PreregView({
             <h2>Pre-registration, {pr.meta.semester}</h2>
             <p className="muted">
               {pr.meta.closes ? (
-                <>
-                  Closes <b>{pr.meta.closes}</b> India time{closes && now != null ? ` (${left(closes.getTime() - now)})` : ""}.{" "}
-                </>
+                closes && now != null && closes.getTime() <= now ? (
+                  <>
+                    <b>This round closed on {pr.meta.closes}</b> India time. The criteria below are kept for reference until the next round is loaded.{" "}
+                  </>
+                ) : (
+                  <>
+                    Closes <b>{pr.meta.closes}</b> India time{closes && now != null ? ` (${left(closes.getTime() - now)})` : ""}.{" "}
+                  </>
+                )
               ) : null}
               High-demand courses need an application each; HASMED and Minor courses are ranked by preference. Criteria as posted on ASC on {pr.meta.updated}.
             </p>

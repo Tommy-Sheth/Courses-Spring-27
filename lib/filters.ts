@@ -13,10 +13,11 @@ export type Filters = {
   graded: boolean;
   can: boolean;
   prereg: boolean;
+  minor: string;
   sort: Sort;
 };
 
-export const NO_FILTERS: Filters = { q: "", depts: [], level: "", type: "", cat: "", fams: [], slot: "", fits: false, graded: false, can: false, prereg: false, sort: "code" };
+export const NO_FILTERS: Filters = { q: "", depts: [], level: "", type: "", cat: "", fams: [], slot: "", fits: false, graded: false, can: false, prereg: false, minor: "", sort: "code" };
 
 const SORTS: Sort[] = ["code", "name", "mean", "size", "fail"];
 
@@ -34,6 +35,7 @@ export function parseFilters(p: URLSearchParams): Filters {
     graded: p.get("graded") === "1",
     can: p.get("can") === "1",
     prereg: p.get("prereg") === "1",
+    minor: p.get("minor") ?? "",
     sort: SORTS.includes(sort) ? sort : "code",
   };
 }
@@ -51,6 +53,7 @@ export function serializeFilters(f: Filters): URLSearchParams {
   if (f.graded) p.set("graded", "1");
   if (f.can) p.set("can", "1");
   if (f.prereg) p.set("prereg", "1");
+  if (f.minor) p.set("minor", f.minor);
   if (f.sort !== "code") p.set("sort", f.sort);
   return p;
 }

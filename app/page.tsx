@@ -1,15 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AboutView } from "@/components/AboutView";
+import { CompareView } from "@/components/CompareView";
 import { CoursesView } from "@/components/CoursesView";
+import { Disclaimer, fmtDate } from "@/components/Disclaimer";
+import { MinorsView } from "@/components/MinorsView";
 import { PlannerView } from "@/components/PlannerView";
 import { PreregView } from "@/components/PreregView";
 import { ProfessorsView } from "@/components/ProfessorsView";
 import { ProfileDrawer } from "@/components/ProfileDrawer";
 import { UndoToast } from "@/components/Hide";
+import { useCompare } from "@/lib/compare";
 import { useData } from "@/lib/data";
 import { useHidden } from "@/lib/hidden";
 import { usePlan } from "@/lib/plan";
 import { useProfile } from "@/lib/profile";
+import { usePwa } from "@/lib/pwa";
 import { href, useRoute } from "@/lib/route";
 import { useShortlist } from "@/lib/shortlist";
 
@@ -32,6 +38,28 @@ function useTheme() {
   return { theme, flip };
 }
 
+/** First-visit note: unofficial, check ASC. Dismissal is remembered in this browser. */
+function useNotice() {
+  const KEY = "course-finder.notice.v1";
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      setShow(localStorage.getItem(KEY) !== "seen");
+    } catch {
+      setShow(true);
+    }
+  }, []);
+  const dismiss = () => {
+    setShow(false);
+    try {
+      localStorage.setItem(KEY, "seen");
+    } catch {
+      /* shows again next visit */
+    }
+  };
+  return { show, dismiss };
+}
+
 export default function Page() {
   const { data, error } = useData();
   const { route, hash } = useRoute();
@@ -39,6 +67,9 @@ export default function Page() {
   const profile = useProfile();
   const shortlist = useShortlist();
   const hide = useHidden();
+  const compare = useCompare();
+  const pwa = usePwa();
+  const notice = useNotice();
   const [details, setDetails] = useState(false);
   const openDetails = () => setDetails(true);
   const { theme, flip } = useTheme();
@@ -66,6 +97,11 @@ export default function Page() {
               {shortlist.count > 0 && <span className="tabs__badge">{shortlist.count}</span>}
             </a>
           )}
+          {data?.minors && (
+            <a href={href({ tab: "minors" })} aria-current={route.tab === "minors" ? "page" : undefined}>
+              Minors
+            </a>
+          )}
           <a href={href({ tab: "professors" })} aria-current={route.tab === "professors" ? "page" : undefined}>
             Professors
           </a>
@@ -84,23 +120,69 @@ export default function Page() {
         </div>
       </header>
 
+      {notice.show && (
+        <div className="banner" role="note">
+          <p>
+            <b>Unofficial student-made tool.</b> Data is copied from ASC and the SSS minor guide and may be out of date or wrong. Always check ASC yourself before you register.
+          </p>
+          <span className="banner__btns">
+            <a href={href({ tab: "about" })}>Read more</a>
+            <button type="button" className="btn btn--small" onClick={notice.dismiss}>
+              Got it
+            </button>
+          </span>
+        </div>
+      )}
+      {!pwa.online && (
+        <div className="banner banner--offline" role="status">
+          <p>You&apos;re offline: showing the copy saved on this device{data ? ` (ASC data from ${fmtDate(data.catalog.meta.updated)})` : ""}.</p>
+        </div>
+      )}
+
       <main className="main">
         {error && <p className="empty">Couldn&apos;t load the course data ({error}). Run npm run build:data, then reload.</p>}
         {!data && !error && <p className="loading">Loading courses…</p>}
-        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} hide={hide} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
+        {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} hide={hide} compare={compare} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} hide={hide} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "professors" && <ProfessorsView data={data} prof={route.prof} />}
-        {data && route.tab === "planner" && <PlannerView data={data} plan={plan} hash={hash} />}
+        {data && route.tab === "planner" && <PlannerView data={data} plan={plan} profile={profile} hash={hash} onDetails={openDetails} />}
+        {data && route.tab === "minors" && <MinorsView data={data} plan={plan} profile={profile} minorId={route.minor} onDetails={openDetails} />}
+        {data && route.tab === "compare" && <CompareView data={data} plan={plan} profile={profile} compare={compare} codes={route.codes} onDetails={openDetails} />}
+        {data && route.tab === "about" && <AboutView data={data} pwa={pwa} />}
       </main>
 
+      {compare.codes.length > 0 && route.tab !== "compare" && (
+        <div className="cmpbar" role="region" aria-label="Courses to compare">
+          <span>
+            Compare: <b>{compare.codes.join(", ")}</b>
+          </span>
+          <a className="btn btn--small" href={href({ tab: "compare", codes: compare.codes })}>
+            Open
+          </a>
+          <button type="button" className="link" onClick={compare.clear}>
+            Clear
+          </button>
+        </div>
+      )}
       <UndoToast last={hide.last} onDismiss={hide.dismiss} />
       {data && <ProfileDrawer data={data} profile={profile} open={details} onClose={() => setDetails(false)} />}
 
       {meta && data && (
         <footer className="foot">
-          From ASC ({meta.sources.join(", ")}), collected {meta.updated}.
-          {data.grades.meta.semesters.length ? ` Grading statistics cover ${data.grades.meta.semesters.at(-1)} to ${data.grades.meta.semesters[0]}.` : ""} Unofficial and
-          for personal planning; check ASC before you register.
+          <Disclaimer data={data} />
+          <p>
+            From ASC ({meta.sources.join(", ")}), collected {fmtDate(meta.updated)}.
+            {data.grades.meta.semesters.length ? ` Grading statistics cover ${data.grades.meta.semesters.at(-1)} to ${data.grades.meta.semesters[0]}.` : ""}{" "}
+            <a href={href({ tab: "about" })}>About, privacy and what changed</a>
+            {pwa.canInstall && (
+              <>
+                {" · "}
+                <button type="button" className="link" onClick={pwa.install}>
+                  Install app
+                </button>
+              </>
+            )}
+          </p>
         </footer>
       )}
     </div>

@@ -62,8 +62,64 @@ export type Professor = {
   offerings: Offering[];
 };
 
-/** A course in the plan. `section` indexes Course.sections. */
-export type PlanItem = { code: string; section: number };
+/**
+ * A course in the plan. `section` indexes Course.sections.
+ * role: "fixed" = must take, this section (core courses); "must" = must take, any section; "maybe" = only if it fits.
+ */
+export type Role = "fixed" | "must" | "maybe";
+export type PlanItem = { code: string; section: number; role?: Role };
+
+/* ---------- minors (SSS Minor Info Guide, data/source/minors.json) */
+
+export type MinorItem = { codes: string[]; name: string; credits?: number; when?: string };
+export type MinorBasket = {
+  id: string;
+  name: string;
+  /** every item is required */
+  all?: boolean;
+  min?: number;
+  max?: number;
+  minCredits?: number;
+  maxCredits?: number;
+  sem?: "Autumn" | "Spring";
+  note?: string;
+  external?: { name: string; url: string };
+  items: MinorItem[];
+};
+export type Minor = {
+  id: string;
+  name: string;
+  offeredBy: string;
+  prefixes: string[];
+  doc: string;
+  credits: number;
+  courses?: number;
+  electives?: number;
+  rules: string[];
+  baskets: MinorBasket[];
+  oneOf?: string[][];
+  waivers?: Record<string, string[]>;
+  mentions?: string[];
+  issues?: string[];
+  /** courses in ASC's minor pre-registration round from this minor's department that the basket doesn't list */
+  ascExtra: [string, string][];
+};
+export type MinorsData = {
+  meta: { title: string; by: string; url: string; checked: string; theirDisclaimer: string; notes: string[]; reviews: { name: string; url: string }[] };
+  minors: Minor[];
+};
+
+/* ---------- what changed between two data refreshes */
+export type Changes = {
+  from: string | null;
+  to: string;
+  semester: string;
+  added: [string, string][];
+  removed: [string, string][];
+  changed: [string, string, [string, string, string][]][];
+  /** [round, code, name, seats before, seats now] */
+  seats: [string, string, string, number | null, number | null][];
+};
 
 /* ---------- pre-registration (ASC portal) */
 
@@ -82,4 +138,5 @@ export type PreregData = {
 };
 
 /** What a student tells the site about themselves. Kept in this browser only. */
-export type Profile = { program: string; dept: string; batch: string; standing: string; cpi: string; done: string[] };
+/** minors: ids of minors the student is doing (for progress). */
+export type Profile = { program: string; dept: string; batch: string; standing: string; cpi: string; done: string[]; minors?: string[] };

@@ -4,6 +4,7 @@ import type { Data } from "@/lib/data";
 import { allInstructors, allSlots, courseLevel } from "@/lib/data";
 import { NO_FILTERS, anyFilter, parseFilters, serializeFilters, type Filters, type Sort } from "@/lib/filters";
 import { failRate, fmtMean, letterTotal, meanGrade, mergeCounts } from "@/lib/grades";
+import type { useCompare } from "@/lib/compare";
 import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile, type Verdict } from "@/lib/profile";
@@ -31,6 +32,7 @@ export function CoursesView({
   plan,
   profile,
   hide,
+  compare,
   code,
   query,
   onDetails,
@@ -39,6 +41,7 @@ export function CoursesView({
   plan: Plan;
   profile: ProfileApi;
   hide: HiddenApi;
+  compare: ReturnType<typeof useCompare>;
   code?: string;
   query: string;
   onDetails: () => void;
@@ -105,6 +108,7 @@ export function CoursesView({
       if (f.fams.length && !slots.some((s) => f.fams.some((x) => famMatch(x, s)))) return false;
       if (f.graded && !data.offeringsByCode.has(c.code)) return false;
       if (f.prereg && !data.preregByCode.has(c.code)) return false;
+      if (f.minor && !(data.minorsByCode.get(c.code) ?? []).some((e) => e.minor.id === f.minor)) return false;
       if (f.can && verdicts.get(c.code)?.status === "no") return false;
       if (f.fits && !plan.has(c.code) && !c.sections.some((s) => planned.every((p) => !sectionsClash(s, p)))) return false;
       if (needle) {
@@ -177,6 +181,18 @@ export function CoursesView({
                 </option>
               ))}
             </select>
+            {data.minors && (
+              <select className="pick-wide" value={f.minor} onChange={(e) => set({ minor: e.target.value })} aria-label="Minor basket">
+                <option value="">Any minor basket</option>
+                {[...data.minors.minors]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name.replace(/ \(.*\)$/, "")} minor
+                    </option>
+                  ))}
+              </select>
+            )}
             <select value={f.sort} onChange={(e) => set({ sort: e.target.value as Sort })} aria-label="Sort">
               <option value="code">Sort by code</option>
               <option value="name">Sort by name</option>
@@ -284,7 +300,7 @@ export function CoursesView({
                       {c.name}
                       {pre?.map((e) => (
                         <span key={e.group.id} className="tag">
-                          {e.group.id === "high-demand" ? "High-demand" : e.group.name}
+                          {e.group.id === "high-demand" ? "High-demand" : `${e.group.name} round`}
                         </span>
                       ))}
                     </span>
@@ -318,7 +334,7 @@ export function CoursesView({
 
       {selected && (
         <aside className="courses__side">
-          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} profile={profile} hide={hide} onDetails={onDetails} link={link} onClose={() => (window.location.hash = link())} />
+          <CourseDetail key={selected.code} course={selected} data={data} plan={plan} profile={profile} hide={hide} compare={compare} onDetails={onDetails} link={link} onClose={() => (window.location.hash = link())} />
         </aside>
       )}
     </div>
