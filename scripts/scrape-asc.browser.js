@@ -4,7 +4,7 @@
  * 1. Log in at https://asc.iitb.ac.in/acadmenu/index.jsp
  * 2. Open the browser console (F12, Console tab) on that page.
  * 3. Edit CURRENT and GRADED below if needed, paste this whole file, press Enter.
- * 4. Wait (about 20 minutes for 9 semesters). Progress prints in the console.
+ * 4. Wait (about 25 minutes for 9 semesters and the syllabus pages). Progress prints in the console.
  * 5. asc-courses-bundle.json downloads. Put it in data/asc/ and run:  npm run build:data
  *
  * It only reads pages you can already see on ASC, and it saves course data only: no names,
@@ -150,7 +150,26 @@
   }
   const prSem = (T(pr.body.innerText).match(/Criteria for (\d{4}) & (\d)/) || []).slice(1).join("-") || null;
 
-  const bundle = { version: 1, scraped: new Date().toISOString(), current: { ...CURRENT, dict, courses, secs }, credits, past, grades, prereg: { semester: prSem, courses: prCourses } };
+  // 5. course syllabus pages: description, references, credits. The page cuts the code it is given to
+  //    6 characters ("AE 6104" would become "AE 610", another course), so codes go without the space.
+  console.log("Course syllabus pages");
+  const details = {};
+  const field = (doc) => {
+    const x = {};
+    for (const tr of doc.querySelectorAll("tr")) {
+      const c = [...tr.children];
+      if (c.length === 2) x[c[0].textContent.trim()] = c[1].textContent.replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+    }
+    return x;
+  };
+  let dn = 0;
+  await pool(Object.keys(courses), CONCURRENCY, async (code) => {
+    const x = field(await get(`${origin}/academic/CourseRegistration/Common/crsedetail.jsp?ccd=${encodeURIComponent(code.replace(/\s+/g, ""))}&view=`));
+    details[code] = { name: x["Course Name"] || "", desc: x["Description"] || "", refs: x["Text Reference"] || "", type: x["Type"] || "", half: x["Half Semester"] || "", credits: x["Total Credits"] || "", updated: (x["Last Update"] || "").slice(0, 10) };
+    if (++dn % 100 === 0) console.log("syllabus", dn, "/", Object.keys(courses).length);
+  });
+
+  const bundle = { version: 1, scraped: new Date().toISOString(), current: { ...CURRENT, dict, courses, secs }, credits, past, grades, prereg: { semester: prSem, courses: prCourses }, details };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle)], { type: "application/json" }));
   a.download = "asc-courses-bundle.json";

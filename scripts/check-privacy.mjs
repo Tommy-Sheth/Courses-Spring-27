@@ -20,6 +20,11 @@ const PATTERNS = {
 };
 /** Known-safe text that would otherwise match: the tab id in the public C-MInDS elective list link. */
 const SAFE = ["gid=919865869"];
+/**
+ * Course reading lists quote web addresses and ISBNs, whose long numbers look like IDs or phone numbers.
+ * In descriptions.json only, those two are set aside before scanning; everything else is checked as usual.
+ */
+const BIBLIOGRAPHY = [/\bhttps?:\/\/\S+/g, /\bwww\.\S+/g, /\b(?:ISBN|EAN)(?:-1[03])?[:\s]*[\dX][\d\sX-]{8,20}/gi];
 const LETTERS = ["AP", "AA", "AB", "BB", "BC", "CC", "CD", "DD", "FR", "FF"];
 
 export async function checkPrivacy(dir) {
@@ -27,7 +32,8 @@ export async function checkPrivacy(dir) {
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith(".json"));
   for (const f of files) {
     const text = await fs.readFile(path.join(dir, f), "utf-8");
-    const scan = SAFE.reduce((t, safe) => t.split(safe).join(""), text);
+    let scan = SAFE.reduce((t, safe) => t.split(safe).join(""), text);
+    if (f === "descriptions.json") scan = BIBLIOGRAPHY.reduce((t, re) => t.replace(re, " "), scan);
     for (const [what, re] of Object.entries(PATTERNS)) {
       const hits = [...new Set(scan.match(re) ?? [])];
       if (hits.length) problems.push(`${f}: ${hits.length} ${what}(s), e.g. ${hits.slice(0, 3).join(", ")}`);

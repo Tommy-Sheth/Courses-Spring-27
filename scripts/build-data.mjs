@@ -5,12 +5,14 @@
  *   input   data/asc/asc-courses-bundle.json   (made by scripts/scrape-asc.browser.js)
  *           data/asc/prereg-portal.json        (optional, made by scripts/scrape-prereg.browser.js)
  *           data/asc/credits.json              (optional: { "CS213": "6", … })
+ *           data/asc/course-details.json       (optional: syllabus pages, if the bundle has none of its own)
  *           data/source/Prerequisite.xlsx      (optional: prerequisites, equivalents, consent)
  *   output  public/data/catalog.json           running courses for the planning semester
  *           public/data/grades.json            grading statistics, one entry per course × semester
  *           public/data/prereg.json            pre-registration rounds, seats and eligibility rules
  *           public/data/minors.json            minor baskets from data/source/minors.json, checked (scripts/minors.mjs)
  *           public/data/changes.json           what changed since the previous refresh of the ASC data
+ *           public/data/descriptions.json      course descriptions from ASC's syllabus pages (scripts/descriptions.mjs)
  *
  *   Privacy: grade counts of classes with fewer than MIN_CLASS students are left out (they would show
  *   individual students' grades), and scripts/check-privacy.mjs runs on the output before it is kept.
@@ -244,6 +246,18 @@ async function main() {
     const c = courses.get(prettyCode(code));
     if (c && Number(cr)) c.credits = Number(cr);
   }
+  // ---- descriptions from ASC's syllabus pages; their credit totals fill courses that still have none
+  const { buildDescriptions } = await import("./descriptions.mjs");
+  const desc = await buildDescriptions({ root: ROOT, catalog: { courses: [...courses.values()] }, bundle: b });
+  for (const n of desc.notes) console.log("  " + n);
+  let filled = 0;
+  for (const c of courses.values()) {
+    if (!c.credits && desc.credits.has(c.code)) {
+      c.credits = desc.credits.get(c.code);
+      filled++;
+    }
+  }
+  if (filled) console.log(`  credits: ${filled} courses took their credits from ASC's syllabus page`);
 
   // ---- grading statistics
   const offerings = [];
@@ -275,7 +289,7 @@ async function main() {
   const meta = {
     semester: semLabel(`${b.current.year}-${b.current.semester}`),
     updated,
-    sources: ["Running Courses", "Grading Statistics", "Pre-registration criteria", "Course Information", ...(matched ? ["prerequisite sheet"] : [])],
+    sources: ["Running Courses", "Grading Statistics", "Pre-registration criteria", "Course Information", ...(desc.data ? ["Course Syllabus"] : []), ...(matched ? ["prerequisite sheet"] : [])],
     preregSemester: prereg ? prereg.meta.semester : b.prereg?.semester ? semLabel(b.prereg.semester) : null,
   };
   await fs.mkdir(P.out, { recursive: true });
@@ -303,7 +317,8 @@ async function main() {
   for (const n of minors.notes) console.log("  minors note:", n);
   if (minors.errors.length) throw new Error(`minors.json has problems:\n  ${minors.errors.join("\n  ")}`);
   await fs.writeFile(path.join(P.out, "minors.json"), JSON.stringify(minors.data));
-  console.log(`minors: ${minors.data.minors.length} minors from ${minors.data.meta.title} (checked ${minors.data.meta.checked})`);
+  console.log(`minors: ${minors.data.minors.length} minors (department pages read ${minors.data.meta.deptChecked}, SSS guide read ${minors.data.meta.checked})`);
+  if (desc.data) await fs.writeFile(path.join(P.out, "descriptions.json"), JSON.stringify(desc.data));
   await import("./check-privacy.mjs").then((m) => m.checkPrivacy(P.out));
 }
 

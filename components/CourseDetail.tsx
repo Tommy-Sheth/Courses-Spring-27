@@ -10,7 +10,8 @@ import { courseVerdict, type useProfile } from "@/lib/profile";
 import { href } from "@/lib/route";
 import { DAYS, fmtTime, sectionSessions, slotLabel } from "@/lib/slots";
 import type { Course, Offering, RoundRule, WhoMatch, WhoRule } from "@/lib/types";
-import { reportUrl } from "./Disclaimer";
+import { useCourseText } from "@/lib/descriptions";
+import { fmtDate, reportUrl } from "./Disclaimer";
 import { EligBox } from "./Elig";
 import { CountsToward } from "./MinorsView";
 import { GradeBars, GradeStrip } from "./GradeStrip";
@@ -213,6 +214,53 @@ function ByProfessor({ course, offerings }: { course: Course; offerings: Offerin
 }
 
 /** Hide or bring back this course or its whole department. */
+const LONG = 700;
+
+/** Description and reading list from ASC's Course Syllabus page. */
+function CourseAbout({ course, data, link }: { course: Course; data: Data; link: (code: string) => string }) {
+  const { text, done } = useCourseText(course.code);
+  const [open, setOpen] = useState(false);
+  if (!done) return <p className="fine">Loading the course description…</p>;
+  if (!text) return <p className="fine">ASC has no description for this course.</p>;
+  const desc = text.d ?? "";
+  const long = desc.length > LONG && !open;
+  const shown = long ? desc.slice(0, desc.lastIndexOf(" ", LONG)) + "…" : desc;
+  return (
+    <>
+      {desc ? (
+        <div className="ctext">
+          {shown.split("\n").map((para, i) => (
+            <p key={i}>
+              <CodeText text={para} data={data} link={link} />
+            </p>
+          ))}
+          {desc.length > LONG && (
+            <button type="button" className="link" onClick={() => setOpen(!open)} aria-expanded={open}>
+              {open ? "Show less" : "Read the whole description"}
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className="fine">ASC lists references but no description for this course.</p>
+      )}
+      {text.r && (
+        <details className="more">
+          <summary>Texts and references</summary>
+          <div className="ctext ctext--refs">
+            {text.r.split("\n").map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+        </details>
+      )}
+      <p className="fine">
+        From ASC&rsquo;s course syllabus page{text.updated ? `, which ASC last changed on ${fmtDate(text.updated)}` : ""}
+        {text.half ? ". ASC marks it a half-semester course" : ""}. The course may be taught differently this semester.
+      </p>
+    </>
+  );
+}
+
 function HideLine({ course, hide }: { course: Course; hide: ReturnType<typeof useHidden> }) {
   const why = hide.why(course.code, course.dept);
   const b = (text: string, on: () => void) => (
@@ -301,6 +349,11 @@ export function CourseDetail({
         </p>
         <HideLine course={course} hide={hide} />
       </header>
+
+      <section className="detail__block">
+        <h3>About the course</h3>
+        <CourseAbout course={course} data={data} link={link} />
+      </section>
 
       <section className="detail__block">
         <div className="detail__row">
