@@ -1,0 +1,35 @@
+# Runs every check on pushes to other branches and on pull requests, so problems show up before main.
+name: Checks
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Privacy check
+        run: npm run check:privacy
+      - name: Check minor data
+        run: npm run check:minors
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Courses-Spring-27
+      - name: Browser tests (desktop, phone, offline)
+        run: |
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          npm run test:e2e

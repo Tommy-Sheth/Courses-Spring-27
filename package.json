@@ -8,7 +8,10 @@
     "start": "npx serve out",
     "typecheck": "tsc --noEmit",
     "build:data": "node scripts/build-data.mjs",
-    "check:privacy": "node scripts/check-privacy.mjs"
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "test": "node --import tsx --test tests/unit.test.ts",
+    "test:e2e": "node tests/e2e.cjs",
+    "check:minors": "node scripts/minors.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
@@ -20,6 +23,7 @@
     "@types/node": "^20.14.9",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.5.2",
     "xlsx": "^0.18.5"
   }

@@ -1,0 +1,42 @@
+name: Report a mistake
+description: Something on Course Finder is wrong or out of date (eligibility, slot, grades, minor basket, anything else).
+title: "Mistake: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep this right. **Please don't include your roll number, CPI, grades or any other personal details** — this page is public.
+  - type: input
+    id: course
+    attributes:
+      label: Course code
+      description: The course this is about, if any (e.g. CS 213). Leave empty for general problems.
+      placeholder: CS 213
+  - type: dropdown
+    id: what
+    attributes:
+      label: What is wrong?
+      options:
+        - Eligibility or prerequisites
+        - Slot, timing, venue or section
+        - Professors
+        - Grading history
+        - Pre-registration criteria or seats
+        - Minor basket or rules
+        - Timetable builder or planner
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What does the site show, and what is right?
+      description: Describe the difference.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where can we check?
+      description: The ASC page, department notice or document that shows the correct information (a link or its name).

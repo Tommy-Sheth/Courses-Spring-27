@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -41,6 +41,14 @@ jobs:
       - name: Privacy check
         run: npm run check:privacy
 
+      # Stops the deploy if the minor baskets are malformed or a test fails.
+      - name: Check minor data
+        run: npm run check:minors
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+
       - id: pages
         uses: actions/configure-pages@v5
 
@@ -48,6 +56,12 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Browser tests (desktop, phone, offline)
+        run: |
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          BASE_PATH="${{ steps.pages.outputs.base_path }}" npm run test:e2e
 
       - run: touch out/.nojekyll
 
