@@ -107,13 +107,15 @@ export function AboutView({ data, pwa }: { data: Data; pwa: ReturnType<typeof us
           )}
           {md && (
             <li>
-              Minor baskets:{" "}
+              Minor baskets: each department&apos;s own minor page where it has one (read {fmtDate(md.deptChecked ?? md.checked)}), and the{" "}
               <a href={md.url} target="_blank" rel="noreferrer noopener">
                 {md.title}
               </a>{" "}
-              by {md.by}, read {fmtDate(md.checked)}. Their note: “{md.theirDisclaimer}”
+              by {md.by} (read {fmtDate(md.checked)}) where it doesn&apos;t. Each minor&apos;s page lists its sources and says where they disagree.
+              The guide&apos;s note: “{md.theirDisclaimer}”
             </li>
           )}
+          <li>Course descriptions and reading lists: ASC&apos;s course syllabus pages. Each course page shows when ASC last changed its page; some are years old.</li>
           <li>Slot times: the institute slot grid, used where ASC gives no exact meeting times.</li>
         </ul>
       </section>

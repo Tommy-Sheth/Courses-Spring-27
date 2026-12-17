@@ -1,10 +1,11 @@
 # Course Finder, IIT Bombay
 
 A planning tool for Spring 2027, built on data from ASC (asc.iitb.ac.in, Academic → All About Courses,
-and the pre-registration pages) and the SSS 2026-27 Minor Info Guide.
+the course syllabus pages and the pre-registration pages), departments' own minor pages, and the SSS
+2026-27 Minor Info Guide.
 
 > **Disclaimer.** Course Finder is an unofficial tool made by students. It is not run or checked by
-> IIT Bombay, ASC, UGAC or SSS. Data is copied from ASC and the Minor Info Guide on the dates shown on
+> IIT Bombay, ASC, UGAC or SSS. Data is copied from ASC, department websites and the Minor Info Guide on the dates shown on
 > the site, may have changed since, and may contain mistakes. Eligibility, clash, timetable and minor
 > checks are a guide only: always check ASC, your department and the official rules yourself before you
 > register, apply or rank.
@@ -21,10 +22,16 @@ and the pre-registration pages) and the SSS 2026-27 Minor Info Guide.
   Each course shows whether it is open to you. Star courses to build a shortlist per round, reorder it,
   check it for clashes, copy it in the order to enter on ASC, or move it into the planner. A countdown
   shows when the round closes.
-- **Minors**: all 17 minors in the SSS Minor Info Guide, with their rules, every basket course, which of
-  them run this semester and are in ASC's minor round (with seats), and things in the guide that don't add
-  up (flagged under "Check with the department"). Mark the minors you're doing to track progress from the
-  courses you've passed and your plan. The Courses tab can filter by minor basket.
+- **Minors**: 21 minors: the 17 in the SSS Minor Info Guide plus Aerospace, Biosciences, Metallurgy and
+  Environmental Science, found on department websites and in ASC's minor round. Where a department publishes
+  its minor, its page decides the rules and baskets; the guide fills in where it doesn't; course names,
+  credits and slots are ASC's. Each minor shows its rules, every basket course, which run this semester and
+  are in ASC's minor round (with seats), a "Sources disagree" box wherever the department, the guide and ASC
+  differ (and which one the page follows), and things that don't add up ("Check with the department").
+  Mark the minors you're doing to track progress from the courses you've passed and your plan. The Courses
+  tab can filter by minor basket.
+- **Course descriptions**: each course page shows ASC's description and reading list from its course
+  syllabus page, with the date ASC last changed that page.
 - **Compare**: up to three courses side by side (slots, professors, eligibility, prerequisites, rounds,
   minor baskets, mean and median grade, fail rate, class size, clashes) with their grade distributions
   overlaid on one chart.
@@ -108,26 +115,34 @@ To refresh the data later, repeat step 2 and push.
 
 1. Log in to ASC in your browser, open the console (F12) and paste `scripts/scrape-asc.browser.js`.
    Set `CURRENT` (the semester you are planning) and `GRADED` (past semesters) at the top first.
-   It downloads `asc-courses-bundle.json` when done, in about 20 minutes for 9 semesters.
+   It downloads `asc-courses-bundle.json` when done, in about 25 minutes for 9 semesters and the
+   course syllabus pages (descriptions).
 2. For pre-registration, open the round's criteria page on ASC (Pre-registration → criteria) and paste
    `scripts/scrape-prereg.browser.js` in the console. It downloads `prereg-portal.json`.
 3. Put both files in `data/asc/`.
-4. Run `npm run build:data`. It writes the three files in `public/data/` and runs the privacy check.
+4. Run `npm run build:data`. It writes the files in `public/data/` and runs the privacy check.
    Commit them and push to update the website.
 
 `data/source/Prerequisite.xlsx` adds prerequisites and equivalent courses where it has them.
 
 ### Minor baskets
 
-`data/source/minors.json` is a transcription of the
+`data/source/minors.json` is our transcription of each department's own minor page where it has one
+(read on the date in `meta.deptChecked`), with the
 [Minor Info Guide](https://docs.google.com/document/d/1rJUNBIOr5h2tNxVU8tQUAtQDgGAJT_xmL90mqR9KRkE/edit)
-(Team SSS 2026-27) and its 17 department documents, read on the date in its `meta.checked`. When the guide
-changes, update that file (rules are in our own words; course codes and names exactly as the guide has
-them), then run `npm run check:minors`. With the guide's text saved locally as
+(Team SSS 2026-27, read on `meta.checked`) filling in where a department publishes nothing. Each minor lists
+its `sources` (the first decides), and `disagree` says in plain words where the department, the guide and
+ASC differ and which one we followed; the site shows it on the minor's page. Rules are in our own words;
+course codes and names are as the source has them (the site shows ASC's name for running courses).
+
+After editing, run `npm run check:minors`. With the guide's text saved locally as
 `data/source/minors-src.txt` (not committed), the check confirms every course code in the guide is in the
-data and the other way round, and that every name matches; it also lists courses in ASC's minor round
-that a basket doesn't list and names that differ from ASC. `npm run build:data` runs the same check and
+data unless it is listed in a minor's `dropped`, and every code in the data is in the guide unless it is
+marked as coming from a department page or ASC (`src`, or `added`). It also lists courses in ASC's minor
+round that a minor doesn't list and names that differ from ASC. `npm run build:data` runs the same check and
 writes `public/data/minors.json`.
+
+The IDC (Design) and IEOR minors are not offered and are left out.
 
 ## Tests
 

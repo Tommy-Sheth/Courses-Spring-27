@@ -648,6 +648,18 @@ textarea {
   font-size: var(--fs-s);
   margin: 14px 0 6px;
 }
+.ctext p {
+  margin: 0 0 8px;
+  max-width: 68ch;
+  line-height: 1.55;
+}
+.ctext--refs p {
+  font-size: var(--fs-s);
+  overflow-wrap: anywhere;
+}
+.ctext .link {
+  margin-bottom: 6px;
+}
 .detail__row {
   display: flex;
   justify-content: space-between;
@@ -1655,6 +1667,28 @@ a.btn {
 .warnbox h3 {
   font-size: var(--fs-m);
   margin-bottom: 4px;
+}
+.disagree {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: var(--fs-s);
+}
+.disagree h3 {
+  font-size: var(--fs-m);
+  margin-bottom: 4px;
+}
+.disagree p {
+  margin: 0 0 6px;
+}
+.disagree ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.disagree li + li {
+  margin-top: 4px;
 }
 .notice--slim {
   padding: 6px 10px;

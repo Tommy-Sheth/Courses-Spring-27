@@ -131,11 +131,12 @@ export function MinorsView({
       <aside className="minors__list" aria-label="Minors">
         <h2>Minors</h2>
         <p className="fine">
-          {list.length} minors from the{" "}
+          {list.length} minors, from department websites
+          {md.meta.deptChecked ? ` (read ${fmtDate(md.meta.deptChecked)})` : ""}, the{" "}
           <a href={md.meta.url} target="_blank" rel="noreferrer noopener">
             {md.meta.title}
           </a>{" "}
-          by {md.meta.by}, checked {fmtDate(md.meta.checked)}.
+          by {md.meta.by} and ASC&apos;s minor round.
         </p>
         <ul>
           {list.map((x) => (
@@ -186,8 +187,13 @@ export function MinorsView({
               and your plan.
             </p>
             <div className="sourcebox">
+              {md.meta.approach && (
+                <p>
+                  <b>How this is put together:</b> {md.meta.approach}
+                </p>
+              )}
               <p>
-                <b>From the guide&apos;s authors ({md.meta.by}):</b> “
+                <b>From the SSS guide&apos;s authors ({md.meta.by}):</b> “
                 {md.meta.theirDisclaimer}”
               </p>
             </div>
@@ -270,9 +276,13 @@ function MinorDetail({
             <input type="checkbox" checked={mine} onChange={onToggle} />
             I&apos;m doing this minor
           </label>
-          <a href={m.doc} target="_blank" rel="noreferrer noopener">
-            SSS document
-          </a>
+          {m.sources
+            .filter((x) => x.url)
+            .map((x) => (
+              <a key={x.url} href={x.url} target="_blank" rel="noreferrer noopener">
+                {x.kind === "sss" ? "SSS document" : "Department page"}
+              </a>
+            ))}
           <a
             href={reportUrl(undefined, `Mistake in the ${m.name} minor`)}
             target="_blank"
@@ -282,6 +292,25 @@ function MinorDetail({
           </a>
         </div>
       </header>
+
+      {m.disagree && m.disagree.length > 0 && (
+        <section className="disagree" aria-labelledby={`dis-${m.id}`}>
+          <h3 id={`dis-${m.id}`}>Sources disagree</h3>
+          <p className="fine">
+            {m.sources[0]?.kind === "dept"
+              ? "This page follows the department's own page. "
+              : m.sources[0]?.kind === "asc"
+                ? "This page only has what ASC shows. "
+                : "This page follows the SSS guide. "}
+            Where the department, the SSS guide and ASC say different things:
+          </p>
+          <ul>
+            {m.disagree.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {mine && (
         <div className="minor__progress">
@@ -410,17 +439,24 @@ function MinorDetail({
                           )}
                         </td>
                         <td>
-                          {r.item.name || live?.name || ""}
+                          {live && r.item.codes.length === 1 ? live.name : r.item.name || live?.name || ""}
                           {live &&
+                            r.item.codes.length === 1 &&
                             r.item.name &&
                             norm(live.name) !== norm(r.item.name) && (
                               <small className="muted">
                                 {" "}
-                                (ASC: {live.name})
+                                (listed as “{r.item.name}”)
                               </small>
                             )}
                           {r.item.when && (
                             <small className="muted"> · {r.item.when}</small>
+                          )}
+                          {r.item.tag && (
+                            <small className="muted"> · {r.item.tag}</small>
+                          )}
+                          {r.item.src === "asc" && (
+                            <small className="muted"> · from ASC&apos;s minor round</small>
                           )}
                         </td>
                         <td>{r.credits ?? "–"}</td>
@@ -477,7 +513,7 @@ function MinorDetail({
           </header>
           <p className="fine">
             ASC offers these {m.prefixes.join("/")} courses with the M tag this
-            semester, but the guide&apos;s basket doesn&apos;t list them. Check
+            semester, but this minor&apos;s lists don&apos;t include them. Check
             with the department whether they count.
           </p>
           <ul className="links">
@@ -494,17 +530,30 @@ function MinorDetail({
 
       <div className="sourcebox">
         <p>
-          Source:{" "}
-          <a href={m.doc} target="_blank" rel="noreferrer noopener">
-            {m.name} minor document
-          </a>{" "}
-          in the{" "}
+          {m.sources.length > 1 ? "Sources, the first one deciding: " : "Source: "}
+          {m.sources.map((x, i) => (
+            <span key={x.name}>
+              {i > 0 && "; "}
+              {x.url ? (
+                <a href={x.url} target="_blank" rel="noreferrer noopener">
+                  {x.name}
+                </a>
+              ) : (
+                x.name
+              )}
+            </span>
+          ))}
+          . Department pages read {fmtDate(md.meta.deptChecked ?? md.meta.checked)}; the{" "}
           <a href={md.meta.url} target="_blank" rel="noreferrer noopener">
             {md.meta.title}
-          </a>
-          , {md.meta.by}, checked {fmtDate(md.meta.checked)}. Their note: “
-          {md.meta.theirDisclaimer}”
+          </a>{" "}
+          ({md.meta.by}) read {fmtDate(md.meta.checked)}. Course names, credits and slots are ASC&apos;s.
         </p>
+        {m.guide !== false && (
+          <p>
+            The SSS guide&apos;s note: “{md.meta.theirDisclaimer}”
+          </p>
+        )}
       </div>
     </article>
   );

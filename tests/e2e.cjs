@@ -64,6 +64,8 @@ const check = (ok, what) => {
   await page.waitForSelector(".detail");
   check((await page.locator("table.sections tbody tr").count()) >= 1, "sections table on the course page");
   check((await page.locator(".counts .tag--minor").count()) >= 1, "course page shows the minor baskets it counts toward");
+  await page.waitForSelector(".ctext p", { timeout: 10000 }).catch(() => {});
+  check((await page.locator(".ctext p").count()) >= 1, "course page shows ASC's description");
   check((await page.locator(".bars__col").count()) >= 8, "grade chart on the course page");
   await page.click('.detail__tools button:has-text("Compare")');
   check((await page.locator(".cmpbar").count()) === 1, "compare bar appears");
@@ -77,12 +79,13 @@ const check = (ok, what) => {
   /* minors */
   await page.goto(URL + "#/minors");
   await page.waitForSelector(".minors__list li");
-  check((await page.locator(".minors__list li").count()) === 17, "17 minors listed");
+  check((await page.locator(".minors__list li").count()) === 21, "21 minors listed");
   await page.goto(URL + "#/minors/cse");
   await page.waitForSelector(".basket");
   check((await page.locator(".basket__table tbody tr").count()) >= 13, "CSE minor basket rows");
   check((await page.locator(".foot .disclaimer").count()) === 1, "minor page has the disclaimer");
-  check((await page.locator(".sourcebox").count()) >= 1, "minor page credits the SSS guide");
+  check((await page.locator(".sourcebox").count()) >= 1, "minor page credits its sources");
+  check((await page.locator(".disagree li").count()) >= 1, "minor page says where its sources disagree");
   await page.check('label:has-text("doing this minor") input');
   const stored = await page.evaluate(() => localStorage.getItem("course-finder.profile.v1"));
   check(/"minors":\["cse"\]/.test(stored ?? ""), "chosen minor is saved in this browser");
@@ -150,6 +153,8 @@ const check = (ok, what) => {
     ["#/prereg", ".prow"],
     ["#/minors", ".minors__list li"],
     ["#/minors/robo", ".basket"],
+    ["#/minors/aids", ".basket"],
+    ["#/minors/chem", ".disagree"],
     ["#/compare?c=CS%20218&c=EE%20230", "table.cmp"],
     ["#/planner", ".planner"],
     ["#/about", ".about"],

@@ -91,12 +91,31 @@ test("builder: preferences rank options without hiding any", () => {
 });
 
 /* ---------- minors */
-test("minor data: every minor has baskets and valid codes", () => {
-  assert.equal(data.minors?.minors.length, 17);
+test("minor data: every minor has baskets, valid codes and a source", () => {
+  assert.equal(data.minors?.minors.length, 21);
   for (const m of data.minors!.minors) {
     assert.ok(m.baskets.length, m.id);
+    assert.ok(m.sources.length, m.id);
+    assert.ok(m.guide === false || m.doc, `${m.id} has its SSS document`);
     for (const b of m.baskets) for (const it of b.items) for (const c of it.codes) assert.match(c, /^[A-Z]{2,4} \d{3,4}$/);
   }
+  // IEOR and IDC minors are not offered
+  assert.ok(!data.minors!.minors.some((m) => /IEOR|Industrial Engineering|IDC|Design/.test(m.name)));
+  // a department page decides over the SSS guide: Energy electives are 600 level and up
+  const energy = data.minors!.minors.find((m) => m.id === "energy")!;
+  for (const it of energy.baskets.find((b) => b.id === "el")!.items) assert.ok(Number(it.codes[0].split(" ")[1]) >= 600, it.codes[0]);
+  assert.ok(energy.disagree?.length);
+});
+
+test("descriptions: only for the course ASC named, with ASC's octal punctuation fixed", async () => {
+  const { fixOctal, fixLost } = await import("../scripts/descriptions.mjs");
+  assert.equal(fixLost("Poisson\uFFFDs ratio"), "Poisson’s ratio");
+  assert.equal(fixLost("follows: \uFFFD Loads \uFFFD Failure"), "follows: – Loads – Failure");
+  assert.equal(fixLost("to\uFFFDUAS"), "to UAS");
+  assert.equal(fixOctal("Bernoulli302222s equation"), "Bernoulli’s equation");
+  assert.equal(fixOctal("pages 8330222684"), "pages 83–84");
+  assert.equal(fixOctal("Caf303251"), "Café");
+  assert.equal(fixOctal("ISBN 9788131501900"), "ISBN 9788131501900");
 });
 
 test("minor progress: done, planned, one-of rule and waivers", () => {

@@ -69,9 +69,12 @@ export type Professor = {
 export type Role = "fixed" | "must" | "maybe";
 export type PlanItem = { code: string; section: number; role?: Role };
 
-/* ---------- minors (SSS Minor Info Guide, data/source/minors.json) */
+/* ---------- minors (department pages, the SSS Minor Info Guide and ASC; data/source/minors.json) */
 
-export type MinorItem = { codes: string[]; name: string; credits?: number; when?: string };
+/** Where an item or basket came from when it isn't in the SSS guide. */
+export type MinorSrc = "dept" | "asc";
+export type MinorItem = { codes: string[]; name: string; credits?: number; when?: string; tag?: string; src?: MinorSrc };
+export type MinorSource = { kind: "dept" | "sss" | "asc"; name: string; url?: string; note?: string };
 export type MinorBasket = {
   id: string;
   name: string;
@@ -84,6 +87,7 @@ export type MinorBasket = {
   sem?: "Autumn" | "Spring";
   note?: string;
   external?: { name: string; url: string };
+  src?: MinorSrc;
   items: MinorItem[];
 };
 export type Minor = {
@@ -91,7 +95,12 @@ export type Minor = {
   name: string;
   offeredBy: string;
   prefixes: string[];
-  doc: string;
+  /** its SSS guide document, when the guide has this minor */
+  doc?: string;
+  /** first one decides the rules and baskets */
+  sources: MinorSource[];
+  /** false: not in the SSS guide */
+  guide?: boolean;
   credits: number;
   courses?: number;
   electives?: number;
@@ -101,11 +110,30 @@ export type Minor = {
   waivers?: Record<string, string[]>;
   mentions?: string[];
   issues?: string[];
+  /** where the department page, the SSS guide and ASC disagree, and which we followed */
+  disagree?: string[];
+  /** SSS guide codes left out on purpose (see disagree) */
+  dropped?: string[];
+  /** codes not in the SSS guide inside items that also have guide codes */
+  added?: string[];
   /** courses in ASC's minor pre-registration round from this minor's department that the basket doesn't list */
   ascExtra: [string, string][];
 };
 export type MinorsData = {
-  meta: { title: string; by: string; url: string; checked: string; theirDisclaimer: string; notes: string[]; reviews: { name: string; url: string }[] };
+  meta: {
+    /** the SSS guide */
+    title: string;
+    by: string;
+    url: string;
+    checked: string;
+    theirDisclaimer: string;
+    /** when the department pages were read */
+    deptChecked?: string;
+    /** how the sources are combined */
+    approach?: string;
+    notes: string[];
+    reviews: { name: string; url: string }[];
+  };
   minors: Minor[];
 };
 
@@ -140,3 +168,17 @@ export type PreregData = {
 /** What a student tells the site about themselves. Kept in this browser only. */
 /** minors: ids of minors the student is doing (for progress). */
 export type Profile = { program: string; dept: string; batch: string; standing: string; cpi: string; done: string[]; minors?: string[] };
+
+/* ---------- course descriptions (ASC Course Syllabus pages) */
+
+export type CourseText = {
+  /** description */
+  d?: string;
+  /** texts and references */
+  r?: string;
+  /** ASC marks it a half-semester course */
+  half?: boolean;
+  /** when ASC last changed the syllabus page, ISO date */
+  updated?: string;
+};
+export type Descriptions = { meta: { source: string; fetched: string | null }; courses: Record<string, CourseText> };

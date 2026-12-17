@@ -7,12 +7,21 @@
     "theirDisclaimer": "Course availability, minor requirements and tagging rules are subject to periodic updates. While we have tried to ensure that the information provided here is true to the best of our knowledge, please contact the respective department office in case of any doubts.",
     "notes": [
       "Even if you can register for an Advanced Course under the ALC or M tag, you can't retag it as a STEM or HASMED elective later.",
-      "The IDC and IEOR minors have been discontinued."
+      "The IDC (Design) and IEOR minors are not offered.",
+      "ASC's Spring 2027 minor round also has HS 474 Postmodernism and Philosophy and TD 630 Public Policy: Theory and Practice. We couldn't find which minor they belong to, so they aren't listed under any minor here."
     ],
     "reviews": [
-      { "name": "UG Wiki minor reviews", "url": "https://ugac.gymkhana.iitb.ac.in/UG-Wiki/content.html#reviews" },
-      { "name": "Resobin minors", "url": "https://resobin.gymkhana.iitb.ac.in/minors" }
-    ]
+      {
+        "name": "UG Wiki minor reviews",
+        "url": "https://ugac.gymkhana.iitb.ac.in/UG-Wiki/content.html#reviews"
+      },
+      {
+        "name": "Resobin minors",
+        "url": "https://resobin.gymkhana.iitb.ac.in/minors"
+      }
+    ],
+    "deptChecked": "2026-12-17",
+    "approach": "Where a department publishes its minor, its page decides the rules and baskets. The SSS Minor Info Guide fills in where a department publishes nothing. Course names, credits and what runs this semester come from ASC. Where these sources disagree, the minor's page says so and says which one we followed."
   },
   "minors": [
     {
@@ -24,28 +33,170 @@
       "credits": 30,
       "courses": 5,
       "rules": [
-        "Typically 5 courses: the two soft-core courses and at least 3 approved electives.",
+        "5 courses, 30 credits: the two soft-core courses and at least 3 approved electives.",
         "Open to UG students with a programming and maths background. B.Des. students are not eligible.",
-        "DS 203 is mandatory for non-CS students graduating from 2025 on. CS students who have done CS 251, CS 699 or CS 335 are exempt.",
-        "DS 303 is waived if you have done CS 337, CS 419, EE 353, EE 769, CS 725 or GNR 652.",
+        "DS 203 is mandatory for non-CS students graduating from 2025 on. Students who have done CS 251, CS 699 or CS 335 (or an equivalent) are exempt.",
+        "DS 303 is waived if you have done CS 337, CS 419, EE 769, CS 725 or GNR 652, or an equivalent course.",
         "A waived soft-core course is replaced by one more approved elective.",
         "Only one intro-to-ML course counts. R&D projects don't count.",
+        "Electives come from the Mathematics, AI/ML and Applications baskets, in any mix.",
         "Register with the M tag in pre-registration, or as an elective in main registration if the course is on the approved list.",
         "Approved electives can be retagged to or from the minor as per Institute rules, but DS 203 (M) and DS 303 (M) can't be retagged as Institute Electives."
       ],
-      "waivers": { "DS 203": ["CS 251", "CS 699", "CS 335"], "DS 303": ["CS 337", "CS 419", "EE 353", "EE 769", "CS 725", "GNR 652"] },
+      "waivers": {
+        "DS 203": ["CS 251", "CS 699", "CS 335"],
+        "DS 303": ["CS 337", "CS 419", "EE 769", "CS 725", "GNR 652"]
+      },
       "baskets": [
-        { "id": "core", "name": "Soft-core courses", "all": true, "items": [["DS 203", "Programming for Data Science", { "credits": 6 }], ["DS 303", "Introduction to Machine Learning", { "credits": 6 }]] },
+        {
+          "id": "core",
+          "name": "Soft-core courses",
+          "all": true,
+          "items": [
+            ["DS 203", "Programming for Data Science", {"credits": 6}],
+            ["DS 303", "Introduction to Machine Learning", {"credits": 6}]
+          ]
+        },
         {
           "id": "el",
           "name": "Approved electives (Mathematics, AI/ML and Applications baskets)",
           "min": 3,
-          "items": [],
-          "note": "Any mix across the three baskets. The list is a separate C-MInDS sheet.",
-          "external": { "name": "C-MInDS approved elective list", "url": "https://docs.google.com/spreadsheets/u/0/d/e/2PACX-1vRfujF6aGcAjnOWvdVO1VvV8IErBQ5bkIxAc0o33qYThWAVbrrYHuVMeBjtbYdHRWqhEB00tz-It2cI/pubhtml?gid=919865869&single=true" }
+          "items": [
+            ["DS 601", "Learning and Inference in High Dimensions", {"tag": "AI/ML"}],
+            ["DS 602", "Mathematics for Deep Learning", {"tag": "Mathematics"}],
+            ["DS 603", "Robust Machine Learning", {"tag": "AI/ML"}],
+            ["DS 604", "Mathematics for Machine Learning: Optimization and Linear Algebra", {"tag": "Mathematics"}],
+            ["DS 605", "Large-scale Distributed Optimization and Learning", {"tag": "Mathematics"}],
+            ["DS 606", "Advances in Safety-critical Machine Learning", {"tag": "Applications"}],
+            ["DS 607", "Optimization in Data Science", {"tag": "Mathematics"}],
+            ["DS 608", "Advanced Topics in Optimization and Machine Learning", {"tag": "Optimization"}],
+            ["CS 405", "Game Theory and Algorithmic Mechanism Design", {"tag": "AI/ML"}],
+            ["CS 601", "Algorithms and Complexity", {"tag": "AI/ML"}],
+            ["CS 747", "Foundations of Intelligent and Learning Agents", {"tag": "AI/ML"}],
+            ["CS 748", "Advances in Intelligent and Learning Agents", {"tag": "AI/ML"}],
+            ["CS 768", "Learning with Graphs", {"tag": "AI/ML"}],
+            ["CS 769", "Optimization in Machine Learning", {"tag": "AI/ML"}],
+            ["CS 781", "Formal Methods in ML", {"tag": "AI/ML"}],
+            ["EE 782", "Advanced Topics in Machine Learning", {"tag": "AI/ML"}],
+            ["EE 6106", "Online Learning and Optimisation", {"tag": "AI/ML"}],
+            ["GNR 638", "Machine Learning for Remote Sensing - II", {"tag": "AI/ML"}],
+            ["IE 613", "Online Learning", {"tag": "AI/ML"}],
+            ["IE 620", "Reinforcement Learning Algorithms", {"tag": "AI/ML"}],
+            ["IE 643", "Deep Learning - Theory and Practice", {"tag": "AI/ML"}],
+            ["IE 663", "Advanced Topics in Deep Learning", {"tag": "AI/ML"}],
+            ["IE 683", "Topics in Learning Algorithms", {"tag": "AI/ML"}],
+            ["IE 708", "Markov Decision Processes", {"tag": "AI/ML"}],
+            ["SC 652", "Statistical Learning and Sequential Prediction", {"tag": "AI/ML"}],
+            ["CL 650", "Process Monitoring and Fault Diagnosis", {"tag": "Applications"}],
+            ["CL 688", "Artificial Intelligence in Process Engineering", {"tag": "Applications"}],
+            ["CL 712", "Process Data Analysis and Design of Experiments", {"tag": "Applications"}],
+            ["CS 626", "Speech and Natural Language Processing and the Web", {"tag": "Applications"}],
+            ["CS 663", "Fundamentals of Digital Image Processing", {"tag": "Applications"}],
+            ["CS 728", "Organization of Web Information", {"tag": "Applications"}],
+            ["CS 736", "Medical Image Computing", {"tag": "Applications"}],
+            ["CS 753", "Automatic Speech Recognition", {"tag": "Applications"}],
+            ["CS 754", "Advanced Image Processing", {"tag": "Applications"}],
+            ["CS 763", "Computer Vision", {"tag": "Applications"}],
+            ["CS 772", "Deep Learning for Natural Language Processing", {"tag": "Applications"}],
+            ["CS 775", "Advanced Computer Graphics", {"tag": "Applications"}],
+            ["DH 302", "Introduction to Public Health Informatics", {"tag": "Applications"}],
+            ["DH 602", "Machine Learning and Statistical Methods in Healthcare", {"tag": "Applications"}],
+            ["EE 610", "Image Processing", {"tag": "Applications"}],
+            ["EE 678", "Wavelets", {"tag": "Applications"}],
+            ["EE 679", "Speech Processing", {"tag": "Applications"}],
+            ["EE 779", "Advanced Topics in Signal Processing", {"tag": "Applications"}],
+            ["GNR 602", "Advanced Methods in Satellite Image Processing", {"tag": "Applications"}],
+            ["GNR 650", "Advanced topics in deep learning for image analysis", {"tag": "Applications"}],
+            ["ME 604", "Robotics", {"tag": "Applications"}],
+            ["ME 781", "Statistical Machine Learning and Data Mining", {"tag": "Applications"}],
+            ["PS 632", "Contemporary Issues in Data Policy and Management", {"tag": "Applications"}],
+            ["PS 643", "Introduction to AI, Data, and Policy", {"tag": "Applications"}],
+            ["SI 515", "Statistical Techniques in Data Mining", {"tag": "Applications"}],
+            ["SI 528", "Biostatistics", {"tag": "Applications"}],
+            ["SI 536", "Analysis of multi-type and big data", {"tag": "Applications"}],
+            ["SOM 723", "Quantitative and Algorithmic Trading", {"tag": "Applications"}],
+            ["CS 6001", "Game Theory and Algorithmic Mechanism Design", {"tag": "Mathematics"}],
+            ["EE 636", "Matrix Computations", {"tag": "Mathematics"}],
+            ["EE 710", "Large Sparse Matrix Computations", {"tag": "Mathematics"}],
+            ["EE 734", "Advanced Probability and Random Processes for Engineers", {"tag": "Mathematics"}],
+            ["EE 761", "Advanced Concentration Inequalities", {"tag": "Mathematics"}],
+            ["IE 601", "Optimization Techniques", {"tag": "Mathematics"}],
+            ["IE 605", "Engineering Statistics", {"tag": "Mathematics"}],
+            ["IE 622", "Probability and Stochastic Processes II", {"tag": "Mathematics"}],
+            ["ME 794", "Statistical Design of Experiments", {"tag": "Mathematics"}],
+            ["SC 646", "Distributed optimization and ML", {"tag": "Mathematics"}],
+            ["SC 653", "Optimisation for Large Scale Machine Learning", {"tag": "Mathematics"}],
+            ["SC 654", "Social Learning and Herding", {"tag": "Mathematics"}],
+            ["SI 402", "Statistical Inference", {"tag": "Mathematics"}],
+            ["SI 422", "Regression Analysis", {"tag": "Mathematics"}],
+            ["SI 424", "Statistical Inference", {"tag": "Mathematics"}],
+            ["SI 509", "Time Series Analysis", {"tag": "Mathematics"}],
+            ["SI 514", "Statistical modelling", {"tag": "Mathematics"}],
+            ["SC 631", "Games and Information", {"tag": "Mathematics"}],
+            ["CS 767", "Theoretical Machine Learning", {"tag": "AI/ML"}],
+            ["CS 6007", "Multi-Agent Machine Learning", {"tag": "AI/ML"}],
+            ["CS 6103", "Human-Centered AI: From Learning Models to Responsible Systems", {"tag": "Other"}],
+            ["PS 661", "Data Science for Policy Studies", {"tag": "Other"}],
+            ["CS 725", "Foundations of Machine Learning", {"tag": "AI/ML core"}],
+            ["CS 791 / CS 726", "Probabilistic Foundations of AI", {"tag": "AI/ML core"}],
+            ["EE 769", "Introduction to Machine Learning", {"tag": "AI/ML core"}],
+            ["GNR 652", "Introduction to Machine Learning", {"tag": "AI/ML core"}],
+            ["CS 631", "Implementation Techniques for Relational Database Systems", {"tag": "Computing"}],
+            ["CS 632", "Advanced Database Management Systems", {"tag": "Computing"}],
+            ["CS 635", "Information Retrieval & Mining for Hypertext & the Web", {"tag": "Computing"}],
+            ["CS 794", "Systems for Machine Learning", {"tag": "Computing"}],
+            ["EE 635", "Applied Linear Algebra", {"tag": "Linear Algebra"}],
+            ["IE 614", "Linear Systems", {"tag": "Linear Algebra"}],
+            ["SC 625", "Systems Theory", {"tag": "Linear Algebra"}],
+            ["CL 603", "Optimization", {"tag": "Optimization"}],
+            ["CS 709", "Convex Optimization", {"tag": "Optimization"}],
+            ["EE 659", "A First Course in Optimization", {"tag": "Optimization"}],
+            ["EE 736", "Introduction to Stochastic Optimization", {"tag": "Optimization"}],
+            ["IE 501", "Optimization Models", {"tag": "Optimization"}],
+            ["IE 609", "Mathematical Optimisation Techniques", {"tag": "Optimization"}],
+            ["IE 716", "Integer Programming: Theory and Computations", {"tag": "Optimization"}],
+            ["IE 804", "Convex Analysis", {"tag": "Optimization"}],
+            ["SC 607", "Optimization", {"tag": "Optimization"}],
+            ["SI 416", "Optimization", {"tag": "Optimization"}],
+            ["BB 621", "Biostatistics", {"tag": "Probability & Statistics"}],
+            ["CL 672", "Applied Multivariate Statistics in Chemical Engineering", {"tag": "Probability & Statistics"}],
+            ["EE 325", "Probability and Random Processes", {"tag": "Probability & Statistics"}],
+            ["EE 601", "Statistical Signal Analysis", {"tag": "Probability & Statistics"}],
+            ["IE 621", "Probability and Stochastic Processes I", {"tag": "Probability & Statistics"}],
+            ["SC 629", "Introduction to Probability and Random Processes", {"tag": "Probability & Statistics"}]
+          ],
+          "note": "From C-MInDS's approved course list, grouped as the list groups them. Any mix counts. Only one intro-to-ML course counts.",
+          "external": {
+            "name": "C-MInDS approved elective list",
+            "url": "https://docs.google.com/spreadsheets/u/0/d/e/2PACX-1vRfujF6aGcAjnOWvdVO1VvV8IErBQ5bkIxAc0o33qYThWAVbrrYHuVMeBjtbYdHRWqhEB00tz-It2cI/pubhtml?gid=919865869&single=true"
+          },
+          "src": "dept"
         }
       ],
-      "mentions": ["CS 251", "CS 699", "CS 335", "CS 337", "CS 419", "EE 353", "EE 769", "CS 725", "GNR 652"]
+      "mentions": ["CS 251", "CS 699", "CS 335", "CS 337", "CS 419", "EE 769", "CS 725", "GNR 652"],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "C-MInDS: Minor in AI & DS",
+          "url": "https://www.minds.iitb.ac.in/academic-details/minor-in-ai-ds"
+        },
+        {
+          "kind": "dept",
+          "name": "C-MInDS approved course list",
+          "url": "https://docs.google.com/spreadsheets/u/0/d/e/2PACX-1vRfujF6aGcAjnOWvdVO1VvV8IErBQ5bkIxAc0o33qYThWAVbrrYHuVMeBjtbYdHRWqhEB00tz-It2cI/pubhtml?gid=919865869&single=true"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: AI and Data Science document",
+          "url": "https://drive.google.com/file/d/1FxLpVODK4iiKqWWREwlWFvqUU-BeY5e_/view"
+        }
+      ],
+      "dropped": ["EE 353"],
+      "disagree": [
+        "The SSS guide also lets EE 353 waive DS 303. C-MInDS's minor page doesn't list EE 353, so it's left out here.",
+        "C-MInDS's approved course list gives CS 6106 two different names (Statistical Learning Theory, and Indexing and Retrieving Text and Graphs), and CS 6106 doesn't run this semester, so it's left out until ASC shows which one it is.",
+        "C-MInDS's course list is titled 2024-25. It's the list the C-MInDS minor page links to for current electives."
+      ]
     },
     {
       "id": "chem",
@@ -56,41 +207,64 @@
       "credits": 30,
       "courses": 5,
       "rules": [
-        "Five courses: CH 111, two from the 200-level basket and two from the 300–600-level basket.",
+        "Five courses, 30 credits: three 200-level courses and two 400–600-level courses.",
+        "Pick from the department's list below, or any other Chemistry department elective up to 600 level.",
         "Open to B.Tech. and B.S. students outside the Chemistry department.",
-        "If you already did CH 111 as a core course, it doesn't count toward the minor's credits.",
-        "Other Chemistry electives up to 600 level may count as advanced courses, subject to prerequisites and the department's confirmation.",
-        "If you don't meet a higher-level course's prerequisites, you can ask its instructor whether you may register.",
-        "Retagging as per Institute rules."
+        "If you don't meet a higher-level course's prerequisites, you can ask its instructor whether you may register."
       ],
       "baskets": [
-        { "id": "found", "name": "Compulsory foundation course", "all": true, "items": [["CH 111", "Chemistry"]] },
-        { "id": "200", "name": "200-level basket", "min": 2, "items": [["CH 202", "Transition Metal Chemistry"], ["CH 216", "Thermodynamics and Chemical Kinetics"], ["CH 209", "Basic Organic Chemistry"], ["CH 225", "Data Processing for Chemists"]] },
         {
-          "id": "300",
-          "name": "300–600-level electives",
-          "min": 2,
-          "note": "Not exhaustive: other Chemistry electives up to 600 level may also count.",
+          "id": "200",
+          "name": "200-level courses",
+          "min": 3,
+          "src": "dept",
           "items": [
-            ["CH 301", "Coordination Chemistry and Magnetic Properties"],
-            ["CH 305", "Chemistry of Functional Groups"],
-            ["CH 309", "Introduction to Electrochemistry"],
-            ["CH 311", "Solid State Chemistry"],
-            ["CH 302", "Chemistry of Main Group Elements"],
-            ["CH 304", "Chemistry of Biomolecules"],
-            ["CH 306", "Group Theory and Spectroscopy Techniques"],
-            ["CH 401", "Organic Reactions"],
-            ["CH 404", "Physical Organic Chemistry"],
-            ["CH 405", "Advanced Transition Metal Chemistry"],
-            ["CH 406", "Thermal and Photochemical Reactions"],
-            ["CH 408", "Molecular Energetics and Dynamics"],
-            ["CH 425", "Chemical Bond and Molecular Geometry"],
-            ["CH 438", "Main Group Chemistry"],
-            ["CH 442", "Molecular Spectroscopy"],
-            ["CH 521", "Interpretative Molecular Spectroscopy"],
-            ["CH 547", "Organometallic Chemistry/Catalysis"]
+            ["CH 220", "Reactions of carbonyl compounds", {"when": "Spring"}],
+            ["CH 223", "Structure and Stereochemistry", {"when": "Autumn"}],
+            ["CH 224", "Co-ordination chemistry", {"when": "Spring"}],
+            ["CH 225", "Data analysis for Chemists", {"when": "Autumn"}],
+            ["CH 227", "Introduction to transition metal chemistry", {"when": "Autumn"}],
+            ["CH 229", "Chemical thermodynamics", {"when": "Autumn"}]
+          ]
+        },
+        {
+          "id": "400",
+          "name": "400–600-level courses",
+          "min": 2,
+          "src": "dept",
+          "note": "Any other Chemistry department elective up to 600 level also counts.",
+          "items": [
+            ["CH 401", "Organic Reactions", {"when": "Autumn"}],
+            ["CH 403", "Electrochemistry of Solutions and Interfaces", {"when": "Autumn"}],
+            ["CH 404", "Physical Organic Chemistry", {"when": "Spring, half semester"}],
+            ["CH 405", "Advanced Transition Metal Chemistry", {"when": "Autumn"}],
+            ["CH 406", "Thermal and Photochemical Reactions", {"when": "Spring"}],
+            ["CH 408", "Molecular Energetics and Dynamics", {"when": "Spring"}],
+            ["CH 425", "Chemical Bond and Molecular Geometry", {"when": "Autumn"}],
+            ["CH 438", "Chemistry of Main Group Elements", {"when": "Spring"}],
+            ["CH 442", "Molecular Spectroscopy", {"when": "Spring"}],
+            ["CH 521", "Interpretative Molecular Spectroscopy", {"when": "Autumn"}],
+            ["CH 547", "Organometallic Chemistry", {"when": "Autumn"}]
           ]
         }
+      ],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Department of Chemistry: Minors in Chemistry",
+          "url": "https://www.chem.iitb.ac.in/minors-in-chemistry"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Chemistry document",
+          "url": "https://drive.google.com/file/d/1sXIAvImGz_NXQPLqvOYZkhlCxB_A8PA_/view"
+        }
+      ],
+      "dropped": ["CH 111", "CH 202", "CH 209", "CH 216", "CH 301", "CH 302", "CH 304", "CH 305", "CH 306", "CH 309", "CH 311"],
+      "disagree": [
+        "The SSS guide makes CH 111 compulsory, then asks for two 200-level and two 300–600-level courses. The department's page asks for three 200-level and two 400–600-level courses. We follow the department.",
+        "The department's 200-level list (CH 220, 223, 224, 225, 227, 229) doesn't match the 200-level Chemistry courses ASC runs now. ASC's minor round this semester has CH 202, CH 216, CH 302, CH 304 and CH 306 instead; they're listed at the bottom of this page.",
+        "The guide's 300-level courses (CH 301, 302, 304, 305, 306, 309, 311) and its 200-level CH 202, 209 and 216 aren't on the department's list."
       ]
     },
     {
@@ -102,9 +276,10 @@
       "credits": 30,
       "courses": 5,
       "rules": [
-        "At least 4 M-tagged CSE courses; the fifth can be any eligible CSE elective.",
-        "Only if you can't complete five M-tagged courses, one CSE elective at 400 level or above (including R&D and BTP: CS 485, CS 490) can be tagged to the minor.",
+        "At least 4 M-tagged CSE courses; the fifth can be any CSE elective.",
+        "A department elective can count as one of the five minor courses.",
         "Only one R&D project counts.",
+        "Only one course taken on a semester exchange can count, and only as the fifth course.",
         "DS 303 (M) and CS 419 (M) can't both count.",
         "Courses approved for the minor carry an M next to the code on ASC.",
         "Retagging as per Institute rules."
@@ -131,9 +306,30 @@
             ["CS 207", "Discrete Structures"]
           ]
         },
-        { "id": "cs", "name": "Minor course basket 2: CS course group", "max": 1, "items": [], "note": "Courses in the CS course group, subject to the minor's tagging rules." }
+        {
+          "id": "cs",
+          "name": "Minor course basket 2: CS course group",
+          "max": 1,
+          "items": [],
+          "note": "Courses in the CS course group, subject to the minor's tagging rules."
+        }
       ],
-      "mentions": ["CS 485", "CS 490"]
+      "mentions": ["CS 485", "CS 490"],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "CSE department rules (DUGC)",
+          "url": "https://www.cse.iitb.ac.in/infoczar/doku.php?id=public:dugc:departmental-ug-rules"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Computer Science and Engineering document",
+          "url": "https://drive.google.com/file/d/1AdUkJKJ8FCSqxsK3IzTr5DcRJzCrzsF4/view"
+        }
+      ],
+      "disagree": [
+        "The SSS guide says the fifth course must be a CSE elective at 400 level or above (R&D and BTP included), and only if you can't complete five M-tagged courses. The department's rules say the fifth course can be any CSE elective. We follow the department."
+      ]
     },
     {
       "id": "dh",
@@ -147,23 +343,123 @@
         "Open to UG students from any department or school.",
         "DH 302 is compulsory. The other 24 credits (4 courses) come from Groups 1–4, at most 2 courses from any one group.",
         "A 6-credit R&D project from Group 4 can replace one 6-credit course.",
-        "Some basket courses are 3-credit half-semester courses, so check your credit total.",
+        "Some group courses are 3-credit half-semester courses, so check your credit total.",
         "DH 899 is non-credit, and DH 605 is mainly for postgraduates.",
         "Register with the M tag in pre-registration, or as an elective in main registration if the course is on the approved list.",
         "Approved basket courses can be retagged to or from the minor as per Institute rules."
       ],
       "baskets": [
-        { "id": "core", "name": "Compulsory course", "all": true, "items": [["DH 302", ""]] },
         {
-          "id": "groups",
-          "name": "Groups 1–4 (at most 2 courses from any one group)",
-          "min": 4,
-          "items": [],
-          "note": "The guide points to KCDH's own programme document for the group lists.",
-          "external": { "name": "KCDH minor programme", "url": "https://www.kcdh.iitb.ac.in/site/academic-pdf/63fe3e32-8c7b-11f0-9525-f8b156be9900.pdf" }
+          "id": "core",
+          "name": "Compulsory course",
+          "all": true,
+          "items": [["DH 302", "Introduction to Public Health Informatics", {"credits": 6}]]
+        },
+        {
+          "id": "g1",
+          "name": "Group 1: Healthcare Standards, Clinical Applications & Healthcare Foundation",
+          "max": 2,
+          "src": "dept",
+          "items": [
+            ["BB 603", "Physiology for Engineers", {"credits": 6}],
+            ["BB 607", "Proteomics: Principles and Techniques", {"credits": 6}],
+            ["BB 619", "Mathematics for Biologists", {"credits": 6}],
+            ["BB 624", "Microfluidics: physics and applications", {"credits": 6}],
+            ["BB 626", "Modeling Biological Systems and Processes", {"credits": 6}],
+            ["BB 627", "Medical Imaging Methods", {"credits": 3}],
+            ["BB 633", "Movement Neuroscience", {"credits": 3}],
+            ["BB 640", "Biologics", {"credits": 3}],
+            ["BB 645", "Drug Discovery and Development", {"credits": 3}],
+            ["BB 656", "Introduction to Mechanobiology", {"credits": 6}],
+            ["BB 663", "Medical Imaging Physics", {"credits": 3}],
+            ["CL 662", "Introduction to Computational Biology", {"credits": 6}],
+            ["DH 301", "Basic Epidemiology", {"credits": 6}],
+            ["DH 803", "Wearable Health Technologies", {"credits": 6}],
+            ["DH 804", "Magnetic Resonance Imaging: From Physics to Physiology", {"credits": 3}],
+            ["DH 805", "X-ray based Imaging in Healthcare", {"credits": 3}],
+            ["ME 724", "Essentials of Turbulence", {"credits": 6}],
+            ["ME 780", "Introduction to Biofluid Mechanics", {"credits": 6}],
+            ["TD 617", "Healthtech Innovation and Design", {"credits": 6}]
+          ]
+        },
+        {
+          "id": "g2",
+          "name": "Group 2: Healthcare Informatics & Analytics",
+          "max": 2,
+          "src": "dept",
+          "items": [
+            ["CS 419", "Introduction to Machine Learning", {"credits": 6}],
+            ["CS 631", "Implementation Techniques for Relational Database Systems", {"credits": 6}],
+            ["CS 663", "Fundamentals of Digital Image Processing", {"credits": 6}],
+            ["CS 725", "Foundations of Machine Learning", {"credits": 6}],
+            ["CS 726", "Advanced Machine Learning", {"credits": 6}],
+            ["CS 736", "Medical Image Computing", {"credits": 6}],
+            ["CS 754", "Advanced Image Processing", {"credits": 6}],
+            ["CS 769", "Optimization in Machine Learning", {"credits": 6}],
+            ["DH 306", "Healthcare Performance Metrics", {"credits": 6}],
+            ["DH 308", "Clinical Data Management", {"credits": 6}],
+            ["DH 602", "Machine Learning and Statistical Methods in Healthcare", {"credits": 6}],
+            ["DH 607", "Introduction to Computational Multi-omics", {"credits": 6}],
+            ["DH 801", "Biostatistics in Healthcare", {"credits": 6}],
+            ["DS 303", "Introduction to Machine Learning", {"credits": 6}],
+            ["EE 610", "Image Processing", {"credits": 6}],
+            ["EE 769", "Introduction to Machine Learning", {"credits": 6}],
+            ["GNR 652", "Machine Learning for Remote Sensing 1", {"credits": 6}],
+            ["IE 501", "Optimization Models", {"credits": 6}],
+            ["IE 615", "Data Analytics in Operations Research", {"credits": 6}],
+            ["IE 643", "Deep Learning Theory & Practice", {"credits": 6}],
+            ["ME 781", "Statistical Machine Learning and Data Mining", {"credits": 6}],
+            ["SI 541", "Statistical Epidemiology", {"credits": 6}],
+            ["SI 422", "Regression Analysis", {"credits": 8}]
+          ]
+        },
+        {
+          "id": "g3",
+          "name": "Group 3: Health Systems & Policy & Ethics",
+          "max": 2,
+          "src": "dept",
+          "items": [
+            ["DH 304", "Economics of Healthcare", {"credits": 6}],
+            ["DH 802", "Service Operations and Quality Management in Healthcare", {"credits": 6}],
+            ["DH 899", "Communication Skills", {"credits": 6}],
+            ["HS 633", "Econometrics of Programme Evaluation", {"credits": 6}],
+            ["HS 638", "Financial Econometrics", {"credits": 6}],
+            ["HS 426", "Theory and Policy of Managerial Finance", {"credits": 6}],
+            ["IE 709", "IEOR for Health Care", {"credits": 6}],
+            ["PS 619", "Health Policy: An Introduction", {"credits": 6}],
+            ["SOM 633", "Quality Management", {"credits": 3}]
+          ]
+        },
+        {
+          "id": "g4",
+          "name": "Group 4: R&D Project",
+          "max": 2,
+          "src": "dept",
+          "note": "A 6-credit R&D project can replace one 6-credit course.",
+          "items": [
+            ["DH 307", "R&D Project", {"credits": 6}],
+            ["DH 604", "R&D Project - I", {"credits": 6}],
+            ["DH 605", "R&D Project - II", {"credits": 6}]
+          ]
         }
       ],
-      "mentions": ["DH 899", "DH 605"]
+      "mentions": ["DH 899", "DH 605"],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "KCDH: academic programme curriculum and credit structure",
+          "url": "https://www.kcdh.iitb.ac.in/site/academic-pdf/63fe3e32-8c7b-11f0-9525-f8b156be9900.pdf"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Digital Health (Healthcare Informatics) document",
+          "url": "https://drive.google.com/file/d/1RJUVGpEY5Fx5GJihnXTZ-BACPHaYc3Ec/view"
+        }
+      ],
+      "disagree": [
+        "ASC's minor round this semester also has DH 606, DH 608 and DH 610, which aren't in any of KCDH's groups. They're listed at the bottom of this page.",
+        "KCDH's document lists DH 899 Communication Skills as 6 credits; the SSS guide says it is non-credit."
+      ]
     },
     {
       "id": "ee",
@@ -197,11 +493,22 @@
             ["EE 224", "Digital Systems"]
           ]
         }
+      ],
+      "sources": [
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Electrical Engineering document",
+          "url": "https://drive.google.com/file/d/1Erk10Aj1srzSpkAVxABaCxMAjnToMkYT/view"
+        }
+      ],
+      "disagree": [
+        "The EE department's website has no page for this minor, so this page follows the SSS guide.",
+        "ASC's minor round this semester also has EE 115 Electrical Machines and Drives and EE 242 Power Electronics and Power Systems, which aren't in the guide's basket. They're listed at the bottom of this page."
       ]
     },
     {
       "id": "energy",
-      "name": "Energy",
+      "name": "Energy Engineering",
       "offeredBy": "Department of Energy Science and Engineering (DESE)",
       "prefixes": ["EN"],
       "doc": "https://drive.google.com/file/d/16v0ap5CwwotAIf8xQGPduY5jkE09QJd5/view",
@@ -209,27 +516,22 @@
       "courses": 5,
       "rules": [
         "Two compulsory courses with the M tag: EN 410 Energy Management and EN 323 Renewable Energy Generation and Storage.",
-        "Three electives of your choice from DESE courses (for example fuel cells, wind, solar thermal, solar photovoltaics, nuclear energy).",
-        "The guide says electives must be at 600 level or above."
+        "Three electives offered by DESE at 600 level or above, chosen by interest (for example fuel cells, wind, solar thermal, solar photovoltaics, nuclear energy)."
       ],
       "baskets": [
-        { "id": "core", "name": "Compulsory courses", "all": true, "items": [["EN 410", "Energy Management"], ["EN 323", "Renewable Energy Generation and Storage"]] },
         {
-          "id": "a",
-          "name": "A. Minor in Energy",
-          "items": [
-            ["EN 606", "Energy Resources, Economics and Environment"],
-            ["EN 401", "Energy Systems Modelling and Analysis"],
-            ["EN 402", "Introduction to Energy Engineering"],
-            ["EN 410", "Energy Management"],
-            ["EN 403", "Energy Resource, Environment and Economics"],
-            ["EN 301", "Introduction to Renewable Energy Technologies"]
-          ]
+          "id": "core",
+          "name": "Compulsory courses",
+          "all": true,
+          "items": [["EN 410", "Energy Management"], ["EN 323", "Renewable Energy Generation and Storage"]]
         },
         {
-          "id": "b",
-          "name": "B. Department electives for the minor",
+          "id": "el",
+          "name": "Electives: DESE courses at 600 level or above",
+          "min": 3,
+          "note": "Any DESE course at 600 level or above counts. These are the ones the SSS guide lists, plus EN 668 from ASC's minor round.",
           "items": [
+            ["EN 606", "Energy Resources, Economics and Environment"],
             ["EN 603", "Nonconventional Energy Sources II"],
             ["EN 604", "Fuel Cells"],
             ["EN 615", "Wind Energy Conversion Systems"],
@@ -246,13 +548,28 @@
             ["EN 665", "Power Converters for Electric Vehicle Charging"],
             ["EN 657", "IC Engine, Alternate Fuels and Emissions"],
             ["EN 658", "Electrochemical Energy Storage"],
-            ["EN 703", "Advanced Concepts in Solar Cell Technologies"]
+            ["EN 703", "Advanced Concepts in Solar Cell Technologies"],
+            ["EN 668", "Fundamentals of Nuclear Power", {"src": "asc"}]
           ]
         }
       ],
-      "issues": [
-        "EN 323 is named as compulsory but appears in neither basket table.",
-        "List A includes 300- and 400-level courses, while the guide also says electives must be at 600 level or above."
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "DESE: Minor in Energy Engineering (from 2023)",
+          "url": "https://www.ese.iitb.ac.in/academics/minor-energy-engineering-2023"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Energy Engineering document",
+          "url": "https://drive.google.com/file/d/16v0ap5CwwotAIf8xQGPduY5jkE09QJd5/view"
+        }
+      ],
+      "dropped": ["EN 301", "EN 401", "EN 402", "EN 403"],
+      "disagree": [
+        "The SSS guide's list A includes EN 301, EN 401, EN 402 and EN 403, which are below 600 level. The department's page says the three electives must be DESE courses at 600 level or above, so those four are left out here.",
+        "EN 668 Fundamentals of Nuclear Power is in ASC's minor round this semester. It's a 600-level DESE course, so it's in the elective list.",
+        "The SSS guide calls this minor Energy; the department calls it Energy Engineering."
       ]
     },
     {
@@ -315,7 +632,21 @@
           ]
         }
       ],
-      "issues": ["ENT 625 is \"Supply Chain ENT\" in the guide, but ASC lists ENT 625 this semester as Branding & Digital Marketing for Entrepreneurs."]
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "DSSE: courses and the ENT minor",
+          "url": "https://www.dsse.iitb.ac.in/courses"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Entrepreneurship document",
+          "url": "https://drive.google.com/file/d/13TOrZ9RWCxqtngjG9j-pMAa8CBA83vkq/view"
+        }
+      ],
+      "disagree": [
+        "The SSS guide calls ENT 625 \"Supply Chain ENT\"; ASC lists ENT 625 this semester as Branding & Digital Marketing for Entrepreneurs. This page shows ASC's name."
+      ]
     },
     {
       "id": "fm",
@@ -331,22 +662,35 @@
         "Approved basket courses can be retagged to or from the minor as per Institute rules."
       ],
       "baskets": [
-        { "id": "core", "name": "Core courses (12 credits)", "all": true, "items": [["CP 601", "Management Accounting", { "credits": 6 }], ["CP 602", "Corporate Finance", { "credits": 6 }]] },
+        {
+          "id": "core",
+          "name": "Core courses (12 credits)",
+          "all": true,
+          "items": [["CP 601", "Management Accounting", {"credits": 6}], ["CP 602", "Corporate Finance", {"credits": 6}]]
+        },
         {
           "id": "basket",
           "name": "Minor basket (any 18 credits)",
           "minCredits": 18,
           "items": [
-            ["CP 606", "Investment Management", { "credits": 6 }],
-            ["CP 604", "Financial Institutions and Markets", { "credits": 6 }],
-            ["MG 403", "Accounting and Finance", { "credits": 6 }],
-            ["SOM 698", "Management of Banking and Financial Services", { "credits": 3 }],
-            ["SOM 653", "Security Analysis and Portfolio Management", { "credits": 3 }],
-            ["SOM 655", "Derivatives and Risk Management", { "credits": 3 }],
-            ["SOM 651", "International Finance", { "credits": 3 }]
+            ["CP 606", "Investment Management", {"credits": 6}],
+            ["CP 604", "Financial Institutions and Markets", {"credits": 6}],
+            ["MG 403", "Accounting and Finance", {"credits": 6}],
+            ["SOM 698", "Management of Banking and Financial Services", {"credits": 3}],
+            ["SOM 653", "Security Analysis and Portfolio Management", {"credits": 3}],
+            ["SOM 655", "Derivatives and Risk Management", {"credits": 3}],
+            ["SOM 651", "International Finance", {"credits": 3}]
           ]
         }
-      ]
+      ],
+      "sources": [
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Financial Markets document",
+          "url": "https://drive.google.com/file/d/1FD8sfhSqw_g4wISPq3Xb10oEs53jqB7S/view"
+        }
+      ],
+      "disagree": ["We found no page for this minor on the department websites, so this page follows the SSS guide."]
     },
     {
       "id": "gnr",
@@ -362,11 +706,42 @@
           "id": "core",
           "name": "Minor core basket (any 2)",
           "min": 2,
-          "items": [["GNR 401", "Remote Sensing and Image Processing"], ["GNR 402", "Introduction to Geographic Information Systems"], ["GNR 406", "Geoinformatics Lab"], ["GNR 408", "6-credit Mini Project"]]
+          "items": [
+            ["GNR 401", "Remote Sensing and Image Processing"],
+            ["GNR 402", "Introduction to Geographic Information Systems"],
+            ["GNR 406", "Geoinformatics Lab"],
+            ["GNR 408", "6-credit Mini Project"]
+          ]
         },
-        { "id": "el", "name": "Minor elective basket", "items": [], "note": "Not listed yet: new elective courses are awaiting Academic Office approval." }
+        {
+          "id": "el",
+          "name": "Minor elective basket",
+          "items": [
+            ["GNR 407", "Natural Hazards and Disaster Management"],
+            ["GNR 409", "Terrain Evaluation and Landuse Planning"],
+            ["GNR 410", "Digital Photogrammetry and GPS"],
+            ["GNR 411", "Integrated Coastal Management (ICM)"],
+            ["GNR 412", "Fundamentals of Natural Resources Engineering"]
+          ],
+          "note": "From CSRE's minor page. None of these run in Spring 2027.",
+          "src": "dept"
+        }
       ],
-      "issues": ["The minor needs 5 courses, but only 4 courses are listed so far; the department says new electives are awaiting approval."]
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "CSRE: Undergraduate Minor",
+          "url": "https://www.csre.iitb.ac.in/ugMinor.php"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Geoinformatics and Natural Resources Engineering (GNR) document",
+          "url": "https://drive.google.com/file/d/1_PU34uav_YioKTzHEFF2NC1tgmLJ24AJ/view"
+        }
+      ],
+      "disagree": [
+        "The SSS guide (for the 2025 batch on) says the elective list is awaiting approval. CSRE's own minor page lists GNR 407, 409, 410, 411 and 412 as electives. We show CSRE's list; check with CSRE which apply to your batch."
+      ]
     },
     {
       "id": "mgmt",
@@ -382,15 +757,38 @@
         "The basket courses (MG 4xx and SOM 4xx) are mainly meant for students doing this minor."
       ],
       "baskets": [
-        { "id": "aut", "name": "Autumn basket (M-tagged, slot 5)", "sem": "Autumn", "items": [["MG 401", "Marketing Management"], ["MG 402", "Human Resource Management"], ["MG 403", "Accounting and Finance"]], "note": "More courses are planned for future Autumn semesters." },
+        {
+          "id": "aut",
+          "name": "Autumn basket (M-tagged, slot 5)",
+          "sem": "Autumn",
+          "items": [
+            ["MG 401", "Marketing Management"],
+            ["MG 402", "Human Resource Management"],
+            ["MG 403", "Accounting and Finance"]
+          ],
+          "note": "More courses are planned for future Autumn semesters."
+        },
         {
           "id": "spr",
           "name": "Spring basket (M-tagged, slot 5)",
           "sem": "Spring",
-          "items": [["MG 405", "Project Management"], ["MG 406", "Operations Management"], ["SOM 401", "Neuro-Operations Management"], ["SOM 405", "Public Speaking and Storytelling for Executives"]],
+          "items": [
+            ["MG 405", "Project Management"],
+            ["MG 406", "Operations Management"],
+            ["SOM 401", "Neuro-Operations Management"],
+            ["SOM 405", "Public Speaking and Storytelling for Executives"]
+          ],
           "note": "SOM 405 also has a Wednesday tutorial between 2 and 5 pm; the instructor sets the exact time."
         }
-      ]
+      ],
+      "sources": [
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Management document",
+          "url": "https://drive.google.com/file/d/1ZnN9NLD6OO9BJ72ixleshXLZA-KraynJ/view"
+        }
+      ],
+      "disagree": ["SJMSOM's website has no page for this minor, so this page follows the SSS guide."]
     },
     {
       "id": "math",
@@ -402,7 +800,7 @@
       "courses": 4,
       "rules": [
         "20 students are admitted.",
-        "All courses are 8 credits (MA 522 is 6), so 4 courses complete the minor.",
+        "The Institute needs at least 30 credits for a minor. The courses are 8 credits each, except the Fourier analysis course, so 4 courses complete it.",
         "To count, a course must be registered with the M tag in pre-registration. Electives and ALCs can't be retagged to M.",
         "M-tagged courses can be retagged to ALCs or electives, at the HOD's discretion."
       ],
@@ -411,11 +809,31 @@
           "id": "m",
           "name": "Minor course basket",
           "min": 4,
-          "items": [["MA 403", "Real Analysis"], ["MA 419", "Basic Algebra"], ["MA 406", "General Topology"], ["MA 412", "Complex Analysis"], ["MA 5106", "Introduction to Fourier Analysis"]]
+          "items": [
+            ["MA 403", "Real Analysis", {"credits": 8, "when": "Autumn"}],
+            ["MA 419", "Basic Algebra", {"credits": 8, "when": "Autumn"}],
+            ["MA 406", "General Topology", {"credits": 8, "when": "Spring of odd years, needs MA 403"}],
+            ["MA 412", "Complex Analysis", {"credits": 8, "when": "Spring of even years"}],
+            ["MA 5106 / MA 522", "Introduction to Fourier Analysis", {"when": "Spring, needs MA 403"}]
+          ]
         }
       ],
       "mentions": ["MA 522"],
-      "issues": ["MA 522 is mentioned as the one 6-credit course, but it isn't in the basket list."]
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Department of Mathematics: the Minor Programme",
+          "url": "https://www.math.iitb.ac.in/Academics/minor.php"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Mathematics document",
+          "url": "https://drive.google.com/file/d/1hBClubCjjNL8MC8LfyZqc7NJx08B0bIN/view"
+        }
+      ],
+      "disagree": [
+        "The department's page lists MA 522 Fourier Analysis and Applications (8 credits). The SSS guide and ASC have MA 5106 Introduction to Fourier Analysis, 6 credits on ASC, which runs this semester in the minor round. We show both codes as one course."
+      ]
     },
     {
       "id": "mech",
@@ -425,23 +843,40 @@
       "doc": "https://drive.google.com/file/d/1tzOlFZyw3EivNsszTORF0WoMT-aXVNO-/view",
       "credits": 30,
       "courses": 5,
-      "rules": ["Any 5 of the 6 basket courses, 6 credits each (from the 2024 batch on).", "No separate core and elective split."],
+      "rules": [
+        "Any 5 of the 6 basket courses, 6 credits each (from the 2024 batch on).",
+        "No separate core and elective split."
+      ],
       "baskets": [
         {
           "id": "m",
           "name": "Minor course basket (any 5)",
           "min": 5,
           "items": [
-            ["ME 209", "Thermodynamics", { "when": "Semester 3" }],
-            ["ME 219", "Fluid Mechanics", { "when": "Semester 4" }],
-            ["ME 223", "Solid Mechanics and Strength of Materials", { "when": "Semester 3" }],
-            ["ME 230", "Mechanical Processing of Materials", { "when": "Semester 4" }],
-            ["ME 338 / ME 323", "Thermal and Chemical Processing of Materials", { "when": "Semester 5" }],
-            ["ME 444", "Analysis and Design of Mechanical Systems", { "when": "Semester 4" }]
+            ["ME 209", "Thermodynamics", {"when": "Semester 3"}],
+            ["ME 219", "Fluid Mechanics", {"when": "Semester 4"}],
+            ["ME 223", "Solid Mechanics and Strength of Materials", {"when": "Semester 3"}],
+            ["ME 230", "Mechanical Processing of Materials", {"when": "Semester 4"}],
+            ["ME 338 / ME 323", "Thermal and Chemical Processing of Materials", {"when": "Semester 5"}],
+            ["ME 444", "Analysis and Design of Mechanical Systems", {"when": "Semester 4"}]
           ]
         }
       ],
-      "issues": ["Thermal and Chemical Processing of Materials is ME 323 in the semester table and ME 338 in the minor list."]
+      "issues": [
+        "Thermal and Chemical Processing of Materials is ME 323 in the department's semester table and ME 338 in its own minor list (and in the SSS guide). Neither code runs this semester."
+      ],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Mechanical Engineering: UG curriculum, 2024 batch on",
+          "url": "https://www.me.iitb.ac.in/sites/default/files/UG-Curriculum-Mechanical-2024Batch-Onwards-Aug-2025.pdf"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Mechanical Engineering document",
+          "url": "https://drive.google.com/file/d/1tzOlFZyw3EivNsszTORF0WoMT-aXVNO-/view"
+        }
+      ]
     },
     {
       "id": "nuc",
@@ -457,7 +892,16 @@
         "Pick electives from the Autumn or Spring basket for the semester they run in."
       ],
       "baskets": [
-        { "id": "core", "name": "Core (all 3)", "all": true, "items": [["ME 695", "Introduction to Nuclear Engineering"], ["EN 613 / ME 729", "Nuclear Reactor Theory / Nuclear Reactor Analysis"], ["ME 6120", "Nuclear Measurements"]] },
+        {
+          "id": "core",
+          "name": "Core (all 3)",
+          "all": true,
+          "items": [
+            ["ME 695 / EN 668", "Introduction to Nuclear Engineering / Fundamentals of Nuclear Power", {"when": "Minor semester 1 (Autumn)"}],
+            ["EN 613 / ME 729", "Nuclear Reactor Theory / Nuclear Reactor Analysis"],
+            ["ME 6120", "Nuclear Measurements"]
+          ]
+        },
         {
           "id": "aut",
           "name": "Autumn electives",
@@ -471,66 +915,104 @@
             ["EN 606", "Energy Resources Economics"]
           ]
         },
-        { "id": "spr", "name": "Spring electives", "sem": "Spring", "items": [["ME 699", "MHD"], ["ME 738", "Nuclear Reactor Thermal Hydraulics"], ["ME 666", "HX Design"], ["EN 642", "Power Generation"]] }
+        {
+          "id": "spr",
+          "name": "Spring electives",
+          "sem": "Spring",
+          "items": [
+            ["ME 699", "MHD"],
+            ["ME 738", "Nuclear Reactor Thermal Hydraulics"],
+            ["ME 666", "HX Design"],
+            ["EN 642", "Power Generation"]
+          ]
+        }
       ],
-      "electives": 2
+      "electives": 2,
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Mechanical Engineering: Minor in Nuclear Engineering",
+          "url": "https://www.me.iitb.ac.in/sites/default/files/Minor_NuclearEngineering.pdf"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Nuclear Engineering document",
+          "url": "https://drive.google.com/file/d/1yLoTl_cq7i3IYe9HRLsZq-eS-FoBVvWj/view"
+        }
+      ],
+      "added": ["EN 668"],
+      "disagree": [
+        "The department's brochure gives the first core course as ME 695 Introduction to Nuclear Engineering or \"EN xyz: Fundamentals of Nuclear power\". ASC's minor round has EN 668 Fundamentals of Nuclear Power this semester, so EN 668 is shown as the second option. The SSS guide lists only ME 695."
+      ]
     },
     {
       "id": "phy",
-      "name": "Physics",
+      "name": "Engineering Physics",
       "offeredBy": "Department of Physics",
       "prefixes": ["PH"],
       "doc": "https://drive.google.com/file/d/1QtlZJVl4FSxEXdiemL2bBURBIEUsttYX/view",
       "credits": 30,
       "courses": 5,
       "rules": [
-        "PH 251, PH 252 and PH 253 are compulsory.",
-        "Two more courses: PH 352, PH 353 or eligible department electives.",
-        "Check which semester a course runs in, and its eligibility, before registering.",
-        "Retagging as per Institute rules."
+        "Five courses of 6 credits, 30 credits in total.",
+        "PH 251, PH 252 and PH 253 are compulsory. PH 251 can be replaced by a higher-level classical mechanics course.",
+        "Two more: PH 352 and PH 353, either of which can be replaced by a department elective.",
+        "Check which semester a course runs in, and its eligibility, before registering."
       ],
       "baskets": [
-        { "id": "core", "name": "Compulsory courses", "all": true, "items": [["PH 251", "Classical Mechanics"], ["PH 252", "Introduction to Quantum Mechanics"], ["PH 253", "Thermal and Statistical Physics"]] },
-        { "id": "other", "name": "Other minor courses", "items": [["PH 352", "Introduction to Condensed Matter Physics"], ["PH 353", "Light Matter Interaction"]] },
+        {
+          "id": "core",
+          "name": "Compulsory courses",
+          "all": true,
+          "items": [
+            ["PH 251", "Classical Mechanics"],
+            ["PH 252", "Introduction to Quantum Mechanics"],
+            ["PH 253", "Thermal and Statistical Physics"]
+          ]
+        },
+        {
+          "id": "other",
+          "name": "Other minor courses",
+          "items": [["PH 352", "Introduction to Condensed Matter Physics"], ["PH 353", "Light Matter Interactions"]],
+          "note": "Either can be replaced by a department elective."
+        },
         {
           "id": "aut",
-          "name": "Department electives, Autumn",
+          "name": "Department electives, Autumn (odd semester)",
           "sem": "Autumn",
           "items": [
-            ["PH 505", "Introduction to Nuclear and Particle Physics"],
-            ["PH 515", "Introduction to Atomic and Molecular Physics"],
             ["PH 517", "Methods in Analytical Techniques"],
             ["PH 523", "Quantum Mechanics III"],
-            ["PH 534", "Quantum Information and Computing"],
             ["PH 543", "Advanced Statistical Mechanics"],
             ["PH 549", "Physics of Biological Systems"],
-            ["PH 556", "Astrophysics"],
             ["PH 557", "Theoretical Condensed Matter Physics"],
             ["PH 561", "Ultrafast Sciences"],
-            ["PH 563", "Group Theory Methods in Physics"],
+            ["PH 563", "Group Theoretical Methods in Physics"],
             ["PH 565", "Semiconductor Physics"],
             ["PH 567", "Nonlinear Dynamics"],
             ["PH 569", "Applied Solid State Physics"],
             ["PH 571", "Experimental Techniques in Soft Matter Physics"],
             ["PH 575", "Nanoscience: Fundamentals to Fabrication"],
-            ["PH 813", "Advanced Topics in Astro-Particle Physics"],
+            ["PH 813", "Advanced Topics in Astro-particle Physics"],
             ["PH 815", "Standard Model of Particle Physics"],
             ["PH 817", "Specialized Topics in QFT and Beyond Standard Model Physics"],
+            ["PH 819", "Advanced Astrophysics", {"src": "dept"}],
             ["PH 821", "Gravitational Wave Physics and Astronomy"]
           ]
         },
         {
           "id": "spr",
-          "name": "Department electives, Spring",
+          "name": "Department electives, Spring (even semester)",
           "sem": "Spring",
           "items": [
-            ["PH 500", "Thin Film Physics and Technology"],
-            ["PH 530", "Light Matter Interaction"],
+            ["PH 500", "Thin film Physics and Technology"],
+            ["PH 534", "Quantum information and computing"],
             ["PH 540", "Elementary Particle Physics"],
             ["PH 544", "General Theory of Relativity"],
             ["PH 546", "Quantum Optics"],
             ["PH 550", "Soft Matter Physics"],
             ["PH 554", "Computational Many Body Physics"],
+            ["PH 556", "Astrophysics"],
             ["PH 562", "Continuum Mechanics"],
             ["PH 564", "Methods in Experimental Nuclear and Particle Physics"],
             ["PH 566", "Advanced Simulation Techniques in Physics"],
@@ -540,13 +1022,31 @@
             ["PH 578", "Nanodevices and Applications"],
             ["PH 580", "Magnetism and Superconductivity"],
             ["PH 582", "Geometry and Topology in Quantum Matter"],
-            ["PH 601", "Advanced Quantum Information and Computation"],
+            ["PH 601", "Advanced Quantum Information and Computation", {"when": "needs PH 534"}],
             ["PH 818", "Relativistic Cosmology"]
           ]
         }
       ],
       "electives": 2,
-      "issues": ["PH 353 and PH 530 have the same name, Light Matter Interaction; check with the department whether both can count."]
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Department of Physics: handbook, August 2026",
+          "url": "https://www.phy.iitb.ac.in/sites/default/files/2026-08/handbook_physics_August_2026_final.pdf"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Engineering Physics document",
+          "url": "https://drive.google.com/file/d/1QtlZJVl4FSxEXdiemL2bBURBIEUsttYX/view"
+        }
+      ],
+      "dropped": ["PH 505", "PH 515", "PH 530"],
+      "disagree": [
+        "The SSS guide calls this the Physics minor. The department's handbook (August 2026) calls it the Minor in Engineering Physics.",
+        "The handbook's elective lists leave out PH 505, PH 515 and PH 530, which the SSS guide includes, and add PH 819. We follow the handbook.",
+        "The handbook puts PH 534 and PH 556 in the Spring (even) semester; the SSS guide puts them in Autumn.",
+        "ASC runs PH 819 in Spring 2027, although the handbook lists it with the Autumn electives. ASC also runs PH 530 Light Matter Interaction, which has nearly the same name as the minor's PH 353; check with the department whether it counts."
+      ]
     },
     {
       "id": "robo",
@@ -626,7 +1126,18 @@
           ]
         }
       ],
-      "issues": ["EE 302 is called Control Systems here and Control Engineering in the Electrical minor."]
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Mechanical Engineering: Minor in Robotics brochure",
+          "url": "https://www.me.iitb.ac.in/sites/default/files/Minor_in_Robotics.pdf"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Robotics document",
+          "url": "https://drive.google.com/file/d/1ggFegqOFTUpRgR14gqab3FBK8DrLUTSm/view"
+        }
+      ]
     },
     {
       "id": "stats",
@@ -637,6 +1148,7 @@
       "credits": 30,
       "rules": [
         "At most 20 selected B.Tech. students.",
+        "At least 30 credits from the five courses below (the Institute's minimum for a minor).",
         "To count, a course must be registered with the M tag in pre-registration. Electives and ALCs can't be retagged to M.",
         "M-tagged courses can be retagged to ALCs or electives, at the HOD's discretion."
       ],
@@ -644,10 +1156,31 @@
         {
           "id": "m",
           "name": "Minor course basket",
-          "items": [["SI 427", "Probability I"], ["SI 424", "Statistical Inference I"], ["SI 422", "Regression Analysis"], ["SI 404", "Applied Stochastic Processes"], ["SI 527", "Introduction to Derivative Pricing"]]
+          "items": [
+            ["SI 427", "Probability I", {"credits": 8, "when": "Autumn"}],
+            ["SI 424", "Statistical Inference I", {"credits": 8, "when": "Autumn, needs SI 427"}],
+            ["SI 422", "Regression Analysis", {"credits": 8, "when": "Spring of even years, needs SI 424"}],
+            ["SI 404", "Applied Stochastic Processes", {"credits": 8, "when": "Spring of odd years, needs SI 427"}],
+            ["SI 527", "Introduction to Derivative Pricing", {"credits": 6, "when": "Spring, needs SI 427"}]
+          ],
+          "minCredits": 30
         }
       ],
-      "issues": ["The guide doesn't say how many of the five courses you need or their credits."]
+      "issues": [
+        "Neither the department's page nor the SSS guide says how many of the five courses you need, so this page counts the Institute's 30-credit minimum."
+      ],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Department of Mathematics: the Minor Programme in Statistics",
+          "url": "https://www.math.iitb.ac.in/Academics/minor.php"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Statistics document",
+          "url": "https://drive.google.com/file/d/1RQbbWzRox2LPiTAsRmwCct_grFJ5B44f/view"
+        }
+      ]
     },
     {
       "id": "syscon",
@@ -678,9 +1211,9 @@
         },
         {
           "id": "el",
-          "name": "Minor elective basket (any 3)",
+          "name": "Elective basket: all SC courses (any 3)",
           "min": 3,
-          "note": "Includes the core courses you don't count as core.",
+          "note": "SysCon counts every SC course. Listed here: the ones the SSS guide names, plus the SC courses in ASC's minor round. Core courses you don't count as core can count here.",
           "items": [
             ["SC 601", "Modelling and Identification of Dynamical Systems"],
             ["SC 602", "Control of Nonlinear Dynamical Systems"],
@@ -708,9 +1241,197 @@
             ["SC 657", "Introduction to Machine Learning and Statistics"],
             ["SC 659", "Robotics 1: Modelling and Control"],
             ["SC 660", "Data-Driven Control and Optimization"],
-            ["SC 661", "Robotics 2: Perception and Control"]
+            ["SC 661", "Robotics 2: Perception and Control"],
+            ["SC 650", "High Energy Physics and Systems", {"src": "asc"}],
+            ["SC 654", "Social learning and herding", {"src": "asc"}]
           ]
         }
+      ],
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "SysCon: Minor Program",
+          "url": "https://www.sc.iitb.ac.in/minorProgram.html"
+        },
+        {
+          "kind": "sss",
+          "name": "SSS Minor Info Guide: Systems and Control document",
+          "url": "https://drive.google.com/file/d/1qfEowMvdHcXSlYS06ORgXxxqT9kBu-9_/view"
+        }
+      ],
+      "disagree": [
+        "The SSS guide lists 27 elective courses. SysCon's own page says the elective basket is all SC courses, so any SC course counts."
+      ]
+    },
+    {
+      "id": "aero",
+      "name": "Aerospace Engineering",
+      "offeredBy": "Department of Aerospace Engineering",
+      "prefixes": ["AE"],
+      "credits": 30,
+      "guide": false,
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "Aerospace Engineering: minor course lists",
+          "url": "https://www.aero.iitb.ac.in/home/minor"
+        }
+      ],
+      "rules": [
+        "The department publishes the list of minor courses each semester. The list below combines Autumn and Spring 2026-27.",
+        "Most courses take up to 20 minor students; AE 223 takes 5 and AE 341 takes 10 (Autumn 2026).",
+        "The Institute needs at least 30 credits for a minor."
+      ],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor courses, 2026-27",
+          "src": "dept",
+          "items": [
+            ["AE 153", "Introduction to Aerospace Engineering", {"when": "Autumn and Spring"}],
+            ["AE 223", "Thermodynamics and Propulsion", {"when": "Autumn"}],
+            ["AE 227", "Solid Mechanics", {"when": "Autumn"}],
+            ["AE 308", "Control Theory", {"when": "Autumn"}],
+            ["AE 339", "High Speed Aerodynamics", {"when": "Autumn"}],
+            ["AE 341", "Flight Mechanics of Aircrafts and Spacecrafts", {"when": "Autumn"}],
+            ["AE 344", "Aero Propulsion", {"when": "Autumn"}],
+            ["AE 238", "Aerospace Structural Mechanics", {"when": "Spring"}],
+            ["AE 244", "Low Speed Aerodynamics", {"when": "Spring"}],
+            ["AE 332", "Aircraft Design", {"when": "Spring"}]
+          ]
+        }
+      ],
+      "issues": [
+        "The department lists courses but no rules beyond the Institute's 30-credit minimum. Check with the department how many courses you need and whether any are compulsory."
+      ],
+      "disagree": [
+        "This minor isn't in the SSS Minor Info Guide. It's here because the department publishes minor course lists and ASC's minor round has its courses."
+      ]
+    },
+    {
+      "id": "bsbe",
+      "name": "Biosciences and Bioengineering",
+      "offeredBy": "Department of Biosciences and Bioengineering (BSBE)",
+      "prefixes": ["BB"],
+      "credits": 30,
+      "guide": false,
+      "sources": [{"kind": "dept", "name": "BSBE: Minor Courses", "url": "https://www.bio.iitb.ac.in/minor-courses/"}],
+      "rules": [
+        "Courses cover two themes: molecules and cells, and systems such as tissues and organs. You can lean fundamental, translational or mix both.",
+        "Some courses are 3-credit half-semester courses (first half or second half).",
+        "The Institute needs at least 30 credits for a minor."
+      ],
+      "baskets": [
+        {
+          "id": "m",
+          "name": "Minor courses, 2026-27",
+          "src": "dept",
+          "items": [
+            ["BB 600", "Introduction to Biomedical Engineering", {"credits": 6, "when": "Autumn"}],
+            ["BB 603", "Physiology for engineers", {"credits": 6, "when": "Autumn"}],
+            ["BB 627", "Medical Imaging Methods", {"credits": 3, "when": "Autumn, first half"}],
+            ["BB 633", "Movement Neuroscience", {"credits": 3, "when": "Autumn, first half"}],
+            ["BB 677", "Introduction to Biomechanics", {"credits": 3, "when": "Autumn, first half"}],
+            ["BB 681", "Biological Physics at Microscopic Scales", {"credits": 6, "when": "Autumn"}],
+            ["BB 683", "Introduction to Quantum Science", {"credits": 3, "when": "Autumn, second half"}],
+            ["BB 427", "Introduction to Neural Engineering", {"credits": 6, "when": "Spring"}],
+            ["BB 610", "Biomedical microsystems", {"credits": 6, "when": "Spring"}],
+            ["BB 625", "Motor Control in Health and Disease", {"credits": 6, "when": "Spring"}],
+            ["BB 655", "Introduction to Biomedical Optics", {"credits": 6, "when": "Spring"}],
+            ["BB 670", "Introduction to Biomedical Ultrasound", {"credits": 6, "when": "Spring"}],
+            ["BB 674", "Biomedical Image Processing", {"credits": 6, "when": "Spring"}]
+          ]
+        }
+      ],
+      "issues": [
+        "The department lists courses but no rules beyond the Institute's 30-credit minimum. Check with the department how many courses you need."
+      ],
+      "disagree": [
+        "This minor isn't in the SSS Minor Info Guide. It's here because the department publishes its minor courses and ASC's minor round has them."
+      ]
+    },
+    {
+      "id": "mems",
+      "name": "Metallurgical Engineering and Materials Science",
+      "offeredBy": "Department of Metallurgical Engineering and Materials Science (MEMS)",
+      "prefixes": ["MM"],
+      "credits": 30,
+      "courses": 5,
+      "guide": false,
+      "sources": [
+        {
+          "kind": "dept",
+          "name": "MEMS: Curriculum for Minor in MEMS",
+          "url": "https://www.mems.iitb.ac.in/Curiculum/MINOR.html"
+        }
+      ],
+      "rules": [
+        "Five 6-credit courses, 30 credits in total.",
+        "One core course: MM 201 Structure of Materials.",
+        "Two courses from the materials-properties list.",
+        "Two more MM courses of your choice, at 300 level or above."
+      ],
+      "baskets": [
+        {
+          "id": "core",
+          "name": "Core",
+          "all": true,
+          "src": "dept",
+          "items": [["MM 201", "Structure of Materials", {"credits": 6}]]
+        },
+        {
+          "id": "prop",
+          "name": "Two from this list",
+          "min": 2,
+          "src": "dept",
+          "items": [
+            ["MM 329", "Diffusion and Phase Transformations", {"credits": 6}],
+            ["MM 331", "Mechanical Behaviour of Materials", {"credits": 6}],
+            ["MM 333", "Electronic, Magnetic, and Optical Properties of Materials", {"credits": 6}],
+            ["MM 222", "Electrochemistry and Its Applications", {"credits": 6}],
+            ["MM 324", "Introduction to Polymers", {"credits": 6}],
+            ["MM 218", "Process Kinetics and Transport", {"credits": 6}]
+          ]
+        },
+        {
+          "id": "free",
+          "name": "Electives",
+          "note": "Any two MM courses at 300 level or above.",
+          "items": []
+        }
+      ],
+      "disagree": [
+        "This minor isn't in the SSS Minor Info Guide. It's here because the department publishes its minor curriculum and ASC's minor round has its courses.",
+        "The department's page names MM 222 \"Electrochemistry and Its Applications\" and MM 324 \"Introduction to Polymers\"; ASC calls them Electrochemistry of Materials and its Applications and Polymer Science and Engineering. The page says it was last updated in August 2023."
+      ]
+    },
+    {
+      "id": "envsci",
+      "name": "Environmental Science and Engineering",
+      "offeredBy": "Environmental Science and Engineering Department (ESED)",
+      "prefixes": ["ES"],
+      "credits": 30,
+      "guide": false,
+      "sources": [{"kind": "asc", "name": "ASC: Spring 2027 minor pre-registration round"}],
+      "rules": [
+        "ESED's website has no page for this minor, so all we know is which ES courses ASC offers with the M tag this semester.",
+        "The Institute needs at least 30 credits for a minor."
+      ],
+      "baskets": [
+        {
+          "id": "asc",
+          "name": "In ASC's Spring 2027 minor round",
+          "src": "asc",
+          "items": [
+            ["ES 204", "Environmental Chemistry"],
+            ["ES 306", "Environment Systems Modeling"],
+            ["ES 458", "Environmental Change and Sustainable Development"]
+          ]
+        }
+      ],
+      "issues": ["No rules or course list are published. Check with ESED which courses count and how many you need."],
+      "disagree": [
+        "This minor isn't in the SSS Minor Info Guide or on ESED's website. It's here only because ASC's minor round offers ES courses."
       ]
     }
   ]

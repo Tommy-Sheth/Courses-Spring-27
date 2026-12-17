@@ -1,11 +1,16 @@
 /**
- * minors.mjs — reads data/source/minors.json (our transcription of the SSS Minor Info Guide), checks it,
- * and returns the file the site loads (public/data/minors.json).
+ * minors.mjs — reads data/source/minors.json, checks it, and returns the file the site loads (public/data/minors.json).
+ *
+ * data/source/minors.json is our transcription of each department's own minor page where one exists, with the
+ * SSS Minor Info Guide filling in where a department publishes nothing. Each minor lists its sources, and where
+ * they disagree, says so in "disagree" (shown on the site).
  *
  * Checks (errors stop the build, notes are printed):
- *   - structure: ids, course codes, basket rules
- *   - against the guide's own text (data/source/minors-src.txt, kept locally): every course code in the
- *     guide is in our data and every code in our data is in the guide, and every course name appears there
+ *   - structure: ids, course codes, basket rules, sources
+ *   - against the SSS guide's own text (data/source/minors-src.txt, kept locally): every course code in the
+ *     guide is in our data unless we dropped it on purpose ("dropped"), and every code in our data is in the
+ *     guide unless it came from a department page or ASC (basket or item "src", or "added"). For minors that
+ *     follow the guide, every course name appears there too
  *   - the same course named differently in two minors
  *   - against ASC: courses in ASC's Minor pre-registration round that a minor's own department offers but
  *     its basket doesn't list (shown on the site as "also in ASC's minor round"), and names that differ
@@ -56,7 +61,10 @@ export async function buildMinors({ catalog, prereg } = {}) {
   for (const m of minors) {
     if (ids.has(m.id)) errors.push(`${m.id}: duplicate id`);
     ids.add(m.id);
-    for (const k of ["name", "offeredBy", "doc", "credits"]) if (!m[k]) errors.push(`${m.id}: missing ${k}`);
+    for (const k of ["name", "offeredBy", "credits"]) if (!m[k]) errors.push(`${m.id}: missing ${k}`);
+    if (m.guide !== false && !m.doc) errors.push(`${m.id}: missing doc (its SSS document)`);
+    if (!m.sources?.length) errors.push(`${m.id}: no sources`);
+    for (const s of m.sources ?? []) if (!["dept", "sss", "asc"].includes(s.kind) || !s.name) errors.push(`${m.id}: bad source ${JSON.stringify(s)}`);
     const bids = new Set();
     for (const b of m.baskets) {
       if (bids.has(b.id)) errors.push(`${m.id}/${b.id}: duplicate basket id`);
@@ -71,7 +79,8 @@ export async function buildMinors({ catalog, prereg } = {}) {
           if (seen.has(c)) errors.push(`${m.id}/${b.id}: ${c} listed twice`);
           seen.add(c);
         }
-        if (!it.name && !(m.id === "dh" && it.codes[0] === "DH 302")) errors.push(`${m.id}/${b.id}: ${it.codes.join("/")} has no name`);
+        if (!it.name) errors.push(`${m.id}/${b.id}: ${it.codes.join("/")} has no name`);
+        if (it.src && !["dept", "asc"].includes(it.src)) errors.push(`${m.id}/${b.id}: ${it.codes.join("/")} has a bad src`);
       }
     }
     for (const g of m.oneOf ?? []) for (const c of g) if (!m.baskets.some((b) => b.items.some((it) => it.codes.includes(c)))) errors.push(`${m.id}: oneOf code ${c} is in no basket`);
@@ -97,17 +106,30 @@ export async function buildMinors({ catalog, prereg } = {}) {
         }),
     );
     for (const m of minors) {
+      if (m.guide === false) {
+        if (sections[m.id]) errors.push(`${m.id}: marked as not in the guide, but minors-src.txt has it`);
+        continue;
+      }
       const body = sections[m.id];
       if (!body) {
         errors.push(`${m.id}: no section in minors-src.txt`);
         continue;
       }
       const inText = new Set(codesIn(body));
+      const fromElsewhere = new Set([
+        ...(m.added ?? []),
+        ...m.baskets.flatMap((b) => b.items.filter((it) => b.src || it.src).flatMap((it) => it.codes)),
+      ]);
       const ours = new Set([...m.baskets.flatMap((b) => b.items.flatMap((it) => it.codes)), ...(m.mentions ?? [])]);
-      for (const c of inText) if (!ours.has(c)) errors.push(`${m.id}: guide mentions ${c}, our data doesn't`);
-      for (const c of ours) if (!inText.has(c)) errors.push(`${m.id}: our data has ${c}, the guide doesn't`);
-      const nb = norm(body);
-      for (const b of m.baskets) for (const it of b.items) if (it.name && !nb.includes(norm(it.name))) errors.push(`${m.id}: name "${it.name}" (${it.codes.join("/")}) not found in the guide text`);
+      const dropped = new Set(m.dropped ?? []);
+      for (const c of inText) if (!ours.has(c) && !dropped.has(c)) errors.push(`${m.id}: guide mentions ${c}, our data doesn't (add it, or list it in "dropped")`);
+      for (const c of dropped) if (ours.has(c)) errors.push(`${m.id}: ${c} is listed as dropped but is still in a basket`);
+      for (const c of dropped) if (!inText.has(c)) errors.push(`${m.id}: ${c} is listed as dropped but the guide doesn't have it`);
+      for (const c of ours) if (!inText.has(c) && !fromElsewhere.has(c)) errors.push(`${m.id}: our data has ${c}, the guide doesn't (mark where it came from)`);
+      if (m.sources?.[0]?.kind === "sss") {
+        const nb = norm(body);
+        for (const b of m.baskets) for (const it of b.items) if (it.name && !b.src && !it.src && !nb.includes(norm(it.name))) errors.push(`${m.id}: name "${it.name}" (${it.codes.join("/")}) not found in the guide text`);
+      }
     }
     for (const id of Object.keys(sections)) if (!ids.has(id)) errors.push(`minors-src.txt has ${id}, our data doesn't`);
   }
@@ -138,7 +160,7 @@ export async function buildMinors({ catalog, prereg } = {}) {
       for (const it of b.items)
         for (const c of it.codes) {
           const live = byCode.get(c);
-          if (live && it.name && it.codes.length === 1 && norm(live.name) !== norm(it.name)) notes.push(`${m.id}: ${c} is "${it.name}" in the guide, "${live.name}" on ASC`);
+          if (live && it.name && it.codes.length === 1 && norm(live.name) !== norm(it.name)) notes.push(`${m.id}: ${c} is "${it.name}" in our source, "${live.name}" on ASC (the site shows ASC's name)`);
         }
   }
   const mg = minors.find((m) => m.id === "mgmt");
