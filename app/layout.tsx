@@ -4,10 +4,25 @@ import "@fontsource/atkinson-hyperlegible-next/600.css";
 import "@fontsource/atkinson-hyperlegible-next/700.css";
 import "./globals.css";
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const DESCRIPTION =
+  "Unofficial student-made planner for IIT Bombay: running courses, pre-registration criteria with an eligibility check, minor baskets, past grading by semester and professor, and a clash-free timetable builder.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tommy-sheth.github.io"),
   title: "Course Finder, IIT Bombay",
-  description: "Running courses, pre-registration criteria with an eligibility check, past grading by semester and professor, and a timetable planner on the institute slot grid.",
-  robots: { index: false, follow: false },
+  description: DESCRIPTION,
+  manifest: `${BASE}/manifest.webmanifest`,
+  icons: { icon: `${BASE}/favicon.png`, apple: `${BASE}/apple-touch-icon.png` },
+  openGraph: {
+    title: "Course Finder, IIT Bombay",
+    description: DESCRIPTION,
+    url: `${BASE}/`,
+    siteName: "Course Finder",
+    images: [{ url: `${BASE}/og.png`, width: 1200, height: 630, alt: "Course Finder, IIT Bombay, Spring 2027" }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: "Course Finder, IIT Bombay", description: DESCRIPTION, images: [`${BASE}/og.png`] },
 };
 
 export const viewport: Viewport = {

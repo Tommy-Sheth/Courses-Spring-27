@@ -1,0 +1,15 @@
+{
+  "name": "Course Finder, IIT Bombay",
+  "short_name": "Course Finder",
+  "description": "Unofficial student-made planner: running courses, pre-registration, minors, past grades and a clash-free timetable.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFBF8",
+  "theme_color": "#23549A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
