@@ -1,7 +1,13 @@
 # Course Finder, IIT Bombay
 
-A personal planning tool for Spring 2027, built on data from ASC
-(asc.iitb.ac.in, Academic → All About Courses, and the pre-registration pages).
+A planning tool for Spring 2027, built on data from ASC (asc.iitb.ac.in, Academic → All About Courses,
+and the pre-registration pages) and the SSS 2026-27 Minor Info Guide.
+
+> **Disclaimer.** Course Finder is an unofficial tool made by students. It is not run or checked by
+> IIT Bombay, ASC, UGAC or SSS. Data is copied from ASC and the Minor Info Guide on the dates shown on
+> the site, may have changed since, and may contain mistakes. Eligibility, clash, timetable and minor
+> checks are a guide only: always check ASC, your department and the official rules yourself before you
+> register, apply or rank.
 
 - **Courses**: every running course with its slot, professors, credits and divisions. Filter by several
   departments at once, level, type, category, slot or lab slot (L1–L6, LX), courses in pre-registration,
@@ -15,8 +21,21 @@ A personal planning tool for Spring 2027, built on data from ASC
   Each course shows whether it is open to you. Star courses to build a shortlist per round, reorder it,
   check it for clashes, copy it in the order to enter on ASC, or move it into the planner. A countdown
   shows when the round closes.
+- **Minors**: all 17 minors in the SSS Minor Info Guide, with their rules, every basket course, which of
+  them run this semester and are in ASC's minor round (with seats), and things in the guide that don't add
+  up (flagged under "Check with the department"). Mark the minors you're doing to track progress from the
+  courses you've passed and your plan. The Courses tab can filter by minor basket.
+- **Compare**: up to three courses side by side (slots, professors, eligibility, prerequisites, rounds,
+  minor baskets, mean and median grade, fail rate, class size, clashes) with their grade distributions
+  overlaid on one chart.
 - **Professors**: search anyone to see what they teach this semester, every course they have taught
   since Autumn 2022, and the grade distribution for each run.
+- **Timetable builder** (in the Planner): mark each course Fixed (must take, this section: for core
+  courses), Must (any section) or Maybe (only if it fits), and pick preferences (nothing before 9:30,
+  Friday afternoon free, a day off, done by 5 pm, fewer days and gaps). Every clash-free choice of
+  sections is listed, best first, with what each one gives up; "Use this" applies it (with Undo).
+  "Add your core courses" helps first-years add their division's sections from ASC, shows other years the
+  courses their department runs in parallel S-sections, and takes a pasted list of core course codes.
 - **Planner**: your list in priority order, drawn on the institute week (8:00 to 18:00) with lab slots in
   their own lane. Clashes are hatched in red. Click a free slot or lab slot to list the courses that run
   in it. Copy the list for ASC, download it as CSV, share it as a link, add it to your calendar (.ics,
@@ -36,9 +55,17 @@ are kept). The site then checks each course against:
 A course is open if any way in is open (regular registration or a round) and its prerequisites are met.
 Where a detail is missing the answer is "Can't tell yet", with what to add. Always confirm on ASC.
 
+## Also
+
+- **What changed**: each data refresh is compared with the previous one (new and dropped courses, slot,
+  professor, venue, limit and seat changes), shown on the About page.
+- **Offline**: after one visit the site works without a connection, and can be installed as an app.
+- **Report a mistake**: links on every course and minor page open a GitHub issue form with the course code
+  filled in (and nothing about the student).
+
 ## Privacy
 
-- **Your details, plan, shortlist and hidden courses never leave your browser.** They are kept in localStorage, are
+- **Your details, minors, plan, shortlist, hidden courses and comparisons never leave your browser.** They are kept in localStorage, are
   never put in a link, and the site has no server to send them to. The font is served from the site
   itself, so pages make no requests to anyone else. "Clear my details" removes them.
 - **No student data is published.** The scrapers read course-level pages only: section rosters, the
@@ -90,6 +117,27 @@ To refresh the data later, repeat step 2 and push.
 
 `data/source/Prerequisite.xlsx` adds prerequisites and equivalent courses where it has them.
 
+### Minor baskets
+
+`data/source/minors.json` is a transcription of the
+[Minor Info Guide](https://docs.google.com/document/d/1rJUNBIOr5h2tNxVU8tQUAtQDgGAJT_xmL90mqR9KRkE/edit)
+(Team SSS 2026-27) and its 17 department documents, read on the date in its `meta.checked`. When the guide
+changes, update that file (rules are in our own words; course codes and names exactly as the guide has
+them), then run `npm run check:minors`. With the guide's text saved locally as
+`data/source/minors-src.txt` (not committed), the check confirms every course code in the guide is in the
+data and the other way round, and that every name matches; it also lists courses in ASC's minor round
+that a basket doesn't list and names that differ from ASC. `npm run build:data` runs the same check and
+writes `public/data/minors.json`.
+
+## Tests
+
+```bash
+npm test             # eligibility rules, timetable builder, minor progress, plan links, calendar export
+npm run build && npm run test:e2e   # the built site in a browser: desktop, phone (no sideways scroll), offline
+```
+
+Both run on every push (`.github/workflows/checks.yml`) and before every deploy.
+
 ## Notes on the data
 
 - ASC publishes grading statistics per course and semester, not per division. When several professors
@@ -107,11 +155,13 @@ To refresh the data later, repeat step 2 and push.
 ```
 app/          page shell and styles
 components/   CoursesView, CourseDetail, PreregView, ProfessorsView, PlannerView, ProfileDrawer,
-              WeekGrid, MultiPick, Elig, Hide, GradeStrip
+              WeekGrid, MultiPick, Elig, Hide, GradeStrip, Builder, MinorsView, CompareView,
+              AboutView, Disclaimer
 lib/          data loading and indexes, eligibility checks (profile.ts), filters in the link,
               slot grid and clash checks, grade maths, plan, shortlist and hidden-course storage,
-              calendar and image export
+              calendar and image export, timetable builder, minor progress, compare, offline support
 scripts/      scrape-asc.browser.js and scrape-prereg.browser.js (run on ASC in your browser),
-              build-data.mjs (ASC files → site data), check-privacy.mjs
+              build-data.mjs (ASC files → site data), minors.mjs (minor checks), check-privacy.mjs
+tests/        unit.test.ts (npm test), e2e.cjs (npm run test:e2e)
 data/         ASC files (git-ignored), prerequisite sheet
 ```
