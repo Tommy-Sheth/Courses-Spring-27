@@ -40,7 +40,7 @@ function Dates({ events, now }: { events: NptelEvent[]; now: number | null }) {
       <h3 id="ndates-h">Important dates</h3>
       {next && (
         <p className="ndates__next" role="status">
-          Next deadline: <b>{next.what}</b>, {fmtDate(next.date)}
+          Next deadline: <b>{next.what}</b>, {next.end ? `ends ${fmtDate(next.end)}` : fmtDate(next.date)}
           {next.time ? ` at ${next.time === "17:00" ? "5 pm" : next.time}` : ""} ({left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`})
         </p>
       )}
@@ -157,7 +157,9 @@ export function NptelView({ data, query }: { data: Data; query: string }) {
             <li>Fill the form and get the signatures of that course&apos;s IITB instructor and your faculty advisor. The DUGC approves it.</li>
             <li>Submit it to the department office, ideally before 12 January 2027.</li>
             <li>Enrol on NPTEL using your LDAP account, with your name as on your ID card. Register and pay for the exam in its window.</li>
+            <li>Register for it in the semester&apos;s registration window in the Academic Calendar. Your faculty advisor approves it in consultation with the DUGC.</li>
             <li>After the course, give the office your certificate with a letter naming the course ID, course name and tag (STEM, HASMED or department elective).</li>
+            <li>Check that the grade appears. A course with no grade in the approved window is removed from your registration.</li>
           </ol>
           <h4>Limits</h4>
           <ul className="nsteps">
@@ -169,6 +171,9 @@ export function NptelView({ data, query }: { data: Data; query: string }) {
           <p className="nlinks">
             <a href={n.links.ruleBook} {...ext}>
               UG Rule Book
+            </a>
+            <a href={n.links.calendar} {...ext}>
+              Academic Calendar
             </a>
             <a href={n.links.timeline} {...ext}>
               NPTEL timeline

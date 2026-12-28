@@ -28,7 +28,7 @@ export type NptelEvent = { date: string; end?: string; time?: string; what: stri
 export type Nptel = {
   term: string;
   checked: string;
-  links: Record<"timeline" | "courseList" | "enrol" | "swayam" | "faq" | "ruleBook", string>;
+  links: Record<"timeline" | "courseList" | "enrol" | "swayam" | "faq" | "ruleBook" | "calendar", string>;
   events: NptelEvent[];
   courses: NptelCourse[];
 };

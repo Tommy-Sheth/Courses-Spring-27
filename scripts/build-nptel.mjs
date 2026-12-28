@@ -44,9 +44,10 @@ const groupsOf = (s) => {
 };
 
 const day = (v) => (v instanceof Date && !isNaN(+v) ? new Date(v.getTime() + 12 * 3600e3).toISOString().slice(0, 10) : "");
+/** Some cells hold a full link followed by a second bare course number; keep the link. */
 const url = (v) => {
-  const s = clean(v);
-  return /^https:\/\/(onlinecourses\.nptel\.ac\.in|nptel\.ac\.in)\/[^\s"<>]*$/.test(s) ? s : "";
+  const s = clean(v).split(" ")[0];
+  return /^https:\/\/(onlinecourses(-archive)?\.nptel\.ac\.in|nptel\.ac\.in)\/[^\s"<>]*$/.test(s) ? s : "";
 };
 
 const input = path.resolve(process.argv[2] ?? path.join(ROOT, "data/asc/nptel-courses.xlsx"));
