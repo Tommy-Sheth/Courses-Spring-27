@@ -129,6 +129,10 @@ export function PreregView({
       if (f.sort === "name") return a.course.name.localeCompare(b.course.name);
       if (f.sort === "seats") return (b.course.seats ?? 0) - (a.course.seats ?? 0);
       if (f.sort === "mean") return (info.get(keyOf(b))!.mean ?? -1) - (info.get(keyOf(a))!.mean ?? -1);
+      if (f.sort === "lastmean") {
+        const last = (x: PreregEntry) => meanGrade(data.offeringsByCode.get(x.course.code)?.[0]?.counts ?? {}) ?? -1;
+        return last(b) - last(a) || a.course.code.localeCompare(b.course.code, "en", { numeric: true });
+      }
       return a.course.code.localeCompare(b.course.code, "en", { numeric: true });
     });
     return { list: rows, hiddenHere: out.length - shown.length };
@@ -231,6 +235,7 @@ export function PreregView({
               <option value="name">Sort by name</option>
               <option value="seats">Most seats first</option>
               <option value="mean">Highest mean grade first</option>
+              <option value="lastmean">Last offering: highest mean grade</option>
             </select>
             <label className="check">
               <input type="checkbox" checked={f.can} onChange={(e) => set({ can: e.target.checked })} />
@@ -321,8 +326,17 @@ export function PreregView({
                     <span>{c ? `Slot ${slotLabel([...new Set(c.sections.flatMap((s) => s.slots))])}` : "Not in running courses"}</span>
                     {c?.credits ? <span>{c.credits} cr</span> : null}
                     <span className="prow__grade">
-                      <GradeStrip counts={i.counts} />
-                      {i.sems ? `${fmtMean(i.mean)} mean, ${fmtPct(i.fail)} fail` : ""}
+                      {(() => {
+                        const o = f.sort === "lastmean" ? data.offeringsByCode.get(e.course.code)?.[0] : undefined;
+                        const counts = f.sort === "lastmean" ? (o?.counts ?? {}) : i.counts;
+                        const mean = meanGrade(counts);
+                        return (
+                          <>
+                            <GradeStrip counts={counts} />
+                            {mean != null ? `${fmtMean(mean)} mean, ${fmtPct(failRate(counts))} fail${o ? ` in ${o.semester}` : ""}` : ""}
+                          </>
+                        );
+                      })()}
                     </span>
                   </div>
                   <div className="prow__elig">

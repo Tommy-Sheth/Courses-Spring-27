@@ -514,6 +514,16 @@ textarea {
   align-items: center;
   justify-content: flex-end;
 }
+.row__grade {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.row__sem {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
 .row__mean {
   font-size: var(--fs-s);
   font-weight: 600;

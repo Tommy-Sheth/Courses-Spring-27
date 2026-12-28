@@ -1,5 +1,5 @@
 /** Course-list filters and how they are written into the link. */
-export type Sort = "code" | "name" | "mean" | "size" | "fail";
+export type Sort = "code" | "name" | "mean" | "size" | "fail" | "lastmean" | "lastfail";
 
 export type Filters = {
   q: string;
@@ -19,7 +19,7 @@ export type Filters = {
 
 export const NO_FILTERS: Filters = { q: "", depts: [], level: "", type: "", cat: "", fams: [], slot: "", fits: false, graded: false, can: false, prereg: false, minor: "", sort: "code" };
 
-const SORTS: Sort[] = ["code", "name", "mean", "size", "fail"];
+const SORTS: Sort[] = ["code", "name", "mean", "size", "fail", "lastmean", "lastfail"];
 
 export function parseFilters(p: URLSearchParams): Filters {
   const sort = p.get("sort") as Sort;
@@ -61,7 +61,7 @@ export function serializeFilters(f: Filters): URLSearchParams {
 export const anyFilter = (f: Filters) => serializeFilters({ ...f, sort: "code" }).toString() !== "";
 
 /* ---------- Pre-registration tab */
-export type PSort = "code" | "name" | "seats" | "mean";
+export type PSort = "code" | "name" | "seats" | "mean" | "lastmean";
 export type PFilters = { group: string; q: string; depts: string[]; can: boolean; fits: boolean; listed: boolean; sort: PSort };
 export const NO_PFILTERS: PFilters = { group: "", q: "", depts: [], can: false, fits: false, listed: false, sort: "code" };
 
@@ -74,7 +74,7 @@ export function parsePFilters(p: URLSearchParams): PFilters {
     can: p.get("can") === "1",
     fits: p.get("fits") === "1",
     listed: p.get("short") === "1",
-    sort: ["code", "name", "seats", "mean"].includes(sort) ? sort : "code",
+    sort: ["code", "name", "seats", "mean", "lastmean"].includes(sort) ? sort : "code",
   };
 }
 

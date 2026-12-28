@@ -142,6 +142,13 @@ const check = (ok, what) => {
   } finally {
     fsx.writeFileSync(file, original);
   }
+  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith("course-finder.")).sort()));
+  const before = await saved();
+  await page.goto(URL + "#/courses?sort=lastmean");
+  await page.waitForSelector(".row__sem");
+  const means = (await page.locator(".row__mean").allTextContents()).slice(0, 40).filter(Boolean).map(Number);
+  check(means.length > 5 && means.every((x, n) => !n || means[n - 1] >= x), "sorts by the last offering's mean grade");
+  check((await saved()) === before && before.includes("course-finder.shortlist.v1"), "sorting leaves saved data as it was");
   await page.goto(URL + "#/nptel");
   await page.waitForSelector(".nrow");
   check((await page.locator(".nrow").count()) === 60, "NPTEL courses load, a page at a time");

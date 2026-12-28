@@ -75,6 +75,17 @@ export function CoursesView({
     return m;
   }, [data]);
 
+  // the same figures from the most recent semester the course has grading statistics for, and only that one
+  const latest = useMemo(() => {
+    const m = new Map<string, { counts: Record<string, number>; mean: number | null; fail: number | null; semester: string }>();
+    for (const c of data.courses) {
+      const o = data.offeringsByCode.get(c.code)?.[0]; // newest first
+      if (o) m.set(c.code, { counts: o.counts, mean: meanGrade(o.counts), fail: failRate(o.counts), semester: o.semester });
+    }
+    return m;
+  }, [data]);
+  const lastOnly = f.sort === "lastmean" || f.sort === "lastfail";
+
   const verdicts = useMemo(() => {
     const m = new Map<string, Verdict>();
     if (profile.has) for (const c of data.courses) m.set(c.code, courseVerdict(c.code, data, profile.profile));
@@ -123,13 +134,17 @@ export function CoursesView({
     const s = (c: Course) => summary.get(c.code)!;
     rows.sort((a, b) => {
       if (f.sort === "name") return a.name.localeCompare(b.name);
+      // no usable grades last time (never graded, or too small a class to publish) goes to the bottom
+      const code = () => a.code.localeCompare(b.code, "en", { numeric: true });
+      if (f.sort === "lastmean") return (latest.get(b.code)?.mean ?? -1) - (latest.get(a.code)?.mean ?? -1) || code();
+      if (f.sort === "lastfail") return (latest.get(a.code)?.fail ?? 2) - (latest.get(b.code)?.fail ?? 2) || (latest.get(b.code)?.mean ?? -1) - (latest.get(a.code)?.mean ?? -1) || code();
       if (f.sort === "mean") return (s(b).mean ?? -1) - (s(a).mean ?? -1);
       if (f.sort === "size") return s(b).size - s(a).size;
       if (f.sort === "fail") return (s(a).fail ?? 2) - (s(b).fail ?? 2);
       return a.code.localeCompare(b.code, "en", { numeric: true });
     });
     return { list: rows, hiddenHere };
-  }, [data, f, summary, planned, plan, verdicts, hide, showHidden]);
+  }, [data, f, summary, latest, planned, plan, verdicts, hide, showHidden]);
 
   const selected = code ? data.byCode.get(code) : undefined;
   const toggleFam = (x: string) => set({ fams: f.fams.includes(x) ? f.fams.filter((y) => y !== x) : [...f.fams, x] });
@@ -198,6 +213,8 @@ export function CoursesView({
               <option value="name">Sort by name</option>
               <option value="mean">Highest mean grade first</option>
               <option value="fail">Lowest fail rate first</option>
+              <option value="lastmean">Last offering: highest mean grade</option>
+              <option value="lastfail">Last offering: lowest fail rate</option>
               <option value="size">Largest classes first</option>
             </select>
           </div>
@@ -282,7 +299,8 @@ export function CoursesView({
             </li>
           )}
           {list.map((c) => {
-            const s = summary.get(c.code)!;
+            const last = latest.get(c.code);
+            const s = lastOnly ? (last ?? { counts: {}, mean: null, fail: null }) : summary.get(c.code)!;
             const inPlan = plan.has(c.code);
             const profs = allInstructors(c);
             const v = verdicts.get(c.code);
@@ -314,6 +332,7 @@ export function CoursesView({
                   <span className="row__grade">
                     <GradeStrip counts={s.counts} />
                     <span className="row__mean">{s.mean != null ? fmtMean(s.mean) : ""}</span>
+                    {lastOnly && last && <span className="row__sem">{last.semester}</span>}
                   </span>
                 </a>
                 <HideButton code={c.code} hiddenBy={why} onHide={() => hide.hideCourse(c.code)} onShow={() => hide.showCourse(c.code, c.dept)} />
