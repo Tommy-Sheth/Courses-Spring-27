@@ -53,18 +53,28 @@
       u.searchParams.set("year", year);
       u.searchParams.set("semester", sem);
       const doc = await get(u);
+      // columns are found by their headings: ASC adds and moves them (e.g. "Enrolled students")
+      const head = [...doc.querySelectorAll("tr")].map((tr) => [...tr.children].map((x) => T(x.textContent))).find((h) => h.includes("Course Code") && h.includes("Slot"));
+      if (!head) throw new Error("Running Courses page has no course table; are you still signed in?");
+      const col = (name) => {
+        const k = head.indexOf(name);
+        if (k < 0) throw new Error(`Running Courses has no "${name}" column`);
+        return k;
+      };
+      const C = { code: col("Course Code"), name: col("Course Name"), type: col("Course Type"), ins: col("Instructor(s)"), venue: col("Venue"), slot: col("Slot"), div: col("Division"), lim: col("Registration Limit"), res: col("Restrictions") };
+      const cat = head.findIndex((x) => x.startsWith("Course content categ"));
       for (const tr of doc.querySelectorAll("tr")) {
         const td = [...tr.children];
         if (td.length < 12 || !/^\d+$/.test(T(td[0].innerText)) || T(td[1].innerText) !== "timetable") continue;
-        const base = { p: u.searchParams.get("deptcd"), dn: deptNames[i]?.[1], c: T(td[2].innerText), n: T(td[3].innerText), ins: T(td[6].innerText) };
+        const base = { p: u.searchParams.get("deptcd"), dn: deptNames[i]?.[1], c: T(td[C.code].innerText), n: T(td[C.name].innerText), ins: T(td[C.ins].innerText) };
         if (!full) {
           rows.push(base);
           continue;
         }
-        const sl = parseSlot(td[8].innerText);
-        const r = [...td[11].querySelectorAll("tr")].map((x) => [...x.children].map((c) => T(c.innerText))).filter((x) => x.length === 6 && x[0] !== "Course Code").map((x) => x.slice(1));
-        // td[12] ("View Section Detail") lists students' roll numbers per section: never read it
-        rows.push({ ...base, ct: T(td[4].innerText), cat: T(td[5].innerText), v: T(td[7].innerText), sl: sl.label, ses: sl.ses, div: T(td[9].innerText), lim: T(td[10].innerText), r, dd: "" });
+        const sl = parseSlot(td[C.slot].innerText);
+        const r = [...td[C.res].querySelectorAll("tr")].map((x) => [...x.children].map((c) => T(c.innerText))).filter((x) => x.length === 6 && x[0] !== "Course Code").map((x) => x.slice(1));
+        // the "View Section Detail" column lists students' roll numbers per section: never read it
+        rows.push({ ...base, ct: T(td[C.type].innerText), cat: cat < 0 ? "" : T(td[cat].innerText), v: T(td[C.venue].innerText), sl: sl.label, ses: sl.ses, div: T(td[C.div].innerText), lim: T(td[C.lim].innerText), r, dd: "" });
       }
     });
     return rows;
@@ -73,6 +83,7 @@
   // 1. the semester being planned, full detail, packed
   console.log("Running courses for", CURRENT);
   const cur = await runningRows(CURRENT.year, CURRENT.semester, true);
+  if (!cur.length) throw new Error("No running courses found. Sign in to ASC again, then re-run.");
   const dict = [];
   const di = (s) => {
     let i = dict.indexOf(s);
