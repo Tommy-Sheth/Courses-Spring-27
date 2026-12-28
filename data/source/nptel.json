@@ -7,16 +7,12 @@
     "enrol": "https://nptel.ac.in/courses#semester=jan2027",
     "swayam": "https://swayam.gov.in/",
     "faq": "https://nptel.ac.in/faq",
-    "calendar": "https://acad.iitb.ac.in/sites/default/files/Academic_Calendar_2026-27_FINAL.pdf",
     "ruleBook": "https://acad.iitb.ac.in/sites/default/files/UG_RULE%20BOOK_14.08.2026.pdf"
   },
   "events": [
     { "date": "2026-12-15", "what": "Course enrolment opens", "who": "nptel" },
-    { "date": "2026-12-29", "end": "2027-01-01", "what": "IIT Bombay spring registration for on-roll students", "note": "Academic Calendar. NPTEL courses are registered in the registration window", "who": "iitb", "key": true },
     { "date": "2027-01-04", "time": "10:00", "what": "Exam registration form opens", "who": "nptel" },
-    { "date": "2027-01-11", "what": "Last date for late registration (with fine) and course adjustment", "note": "Academic Calendar", "who": "iitb", "key": true },
     { "date": "2027-01-12", "what": "Submit the IIT Bombay form by this date", "note": "Advised, not a strict deadline", "who": "iitb", "key": true },
-    { "date": "2027-01-13", "what": "Last date for faculty advisor approval of registration", "note": "Academic Calendar", "who": "iitb" },
     { "date": "2027-01-18", "what": "Courses start (12 weeks, and the first 4 and 8 week set)", "who": "nptel" },
     { "date": "2027-01-25", "time": "17:00", "what": "Enrolment closes for courses starting 18 January", "who": "nptel", "key": true },
     { "date": "2027-02-08", "time": "17:00", "what": "Exam registration closes for courses starting 18 January", "note": "NPTEL lists both 8 and 12 February; use the earlier one", "who": "nptel", "key": true },
