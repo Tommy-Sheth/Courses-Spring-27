@@ -5,7 +5,7 @@
  */
 const CACHE = "course-finder-v1";
 const scope = self.registration.scope;
-const CORE = ["./", "manifest.webmanifest", "icon-192.png", "data/catalog.json", "data/grades.json", "data/prereg.json", "data/minors.json", "data/changes.json"];
+const CORE = ["./", "manifest.webmanifest", "icon-192.png", "data/catalog.json", "data/grades.json", "data/prereg.json", "data/minors.json", "data/changes.json", "data/nptel.json", "forms/nptel-enrolment-form.pdf"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

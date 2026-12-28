@@ -8,6 +8,7 @@
     "start": "npx serve out",
     "typecheck": "tsc --noEmit",
     "build:data": "node scripts/build-data.mjs",
+    "build:nptel": "node scripts/build-nptel.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
     "test": "node --import tsx --test tests/unit.test.ts",
     "test:e2e": "node tests/e2e.cjs",

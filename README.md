@@ -30,6 +30,10 @@ the course syllabus pages and the pre-registration pages), departments' own mino
   differ (and which one the page follows), and things that don't add up ("Check with the department").
   Mark the minors you're doing to track progress from the courses you've passed and your plan. The Courses
   tab can filter by minor basket.
+- **NPTEL**: NPTEL's January–April 2027 course list with filters (discipline, institute, duration, level, core or
+  elective, new or rerun, start and exam date), links to each course, the dates that matter, the steps to take one
+  for credit, the blank department form, and a shortlist that copies into the form. Rules differ a little between
+  departments: check with yours.
 - **Course descriptions**: each course page shows ASC's description and reading list from its course
   syllabus page, with the date ASC last changed that page.
 - **Compare**: up to three courses side by side (slots, professors, eligibility, prerequisites, rounds,
@@ -124,6 +128,12 @@ To refresh the data later, repeat step 2 and push.
    Commit them and push to update the website.
 
 `data/source/Prerequisite.xlsx` adds prerequisites and equivalent courses where it has them.
+
+### NPTEL
+
+Put NPTEL's course list (.xlsx) at `data/asc/nptel-courses.xlsx` (git-ignored), update the dates and links in
+`data/source/nptel.json` from NPTEL's timeline, and run `npm run build:nptel`. It writes `public/data/nptel.json`
+and runs the privacy check. The blank form is `public/forms/nptel-enrolment-form.pdf`.
 
 ### Minor baskets
 

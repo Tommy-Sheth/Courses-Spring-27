@@ -5,6 +5,7 @@ import { CompareView } from "@/components/CompareView";
 import { CoursesView } from "@/components/CoursesView";
 import { Disclaimer, fmtDate } from "@/components/Disclaimer";
 import { MinorsView } from "@/components/MinorsView";
+import { NptelView } from "@/components/NptelView";
 import { PlannerView } from "@/components/PlannerView";
 import { PreregView } from "@/components/PreregView";
 import { ProfessorsView } from "@/components/ProfessorsView";
@@ -102,6 +103,9 @@ export default function Page() {
               Minors
             </a>
           )}
+          <a href={href({ tab: "nptel" })} aria-current={route.tab === "nptel" ? "page" : undefined}>
+            NPTEL
+          </a>
           <a href={href({ tab: "professors" })} aria-current={route.tab === "professors" ? "page" : undefined}>
             Professors
           </a>
@@ -144,6 +148,7 @@ export default function Page() {
         {!data && !error && <p className="loading">Loading courses…</p>}
         {data && route.tab === "courses" && <CoursesView data={data} plan={plan} profile={profile} hide={hide} compare={compare} code={route.code} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} hide={hide} query={route.query ?? ""} onDetails={openDetails} />}
+        {data && route.tab === "nptel" && <NptelView data={data} query={route.query ?? ""} />}
         {data && route.tab === "professors" && <ProfessorsView data={data} prof={route.prof} />}
         {data && route.tab === "planner" && <PlannerView data={data} plan={plan} profile={profile} hash={hash} onDetails={openDetails} />}
         {data && route.tab === "minors" && <MinorsView data={data} plan={plan} profile={profile} minorId={route.minor} onDetails={openDetails} />}

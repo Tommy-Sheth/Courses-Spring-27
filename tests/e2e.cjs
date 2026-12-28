@@ -119,6 +119,19 @@ const check = (ok, what) => {
   await page.goto(URL + "#/prereg");
   await page.waitForSelector(".prow");
   check((await page.locator(".prow").count()) > 100, "pre-registration rows load");
+  /* NPTEL */
+  await page.goto(URL + "#/nptel");
+  await page.waitForSelector(".nrow");
+  check((await page.locator(".nrow").count()) === 60, "NPTEL courses load, a page at a time");
+  check((await page.locator(".ndates__list li").count()) >= 10, "NPTEL important dates");
+  const form = await page.request.get(URL + "forms/nptel-enrolment-form.pdf");
+  check(form.ok() && (await form.body()).subarray(0, 4).toString() === "%PDF", "NPTEL form downloads");
+  await page.fill('input[aria-label="Search NPTEL courses"]', "aeroacoustics");
+  check((await page.locator(".nrow").count()) === 1, "NPTEL search");
+  await page.click(".nrow .star");
+  check((await page.locator(".nshort li").count()) === 1, "NPTEL shortlist");
+  check(decodeURIComponent(await page.evaluate(() => location.hash)).includes("q=aeroacoustics"), "NPTEL filters are kept in the link");
+
   await page.goto(URL + "#/about");
   await page.waitForSelector(".about");
   check((await page.locator(".about .disclaimer--full").count()) === 1, "About page has the full disclaimer");
@@ -151,6 +164,7 @@ const check = (ok, what) => {
     ["", ".row"],
     ["#/courses/CL%20331", ".detail"],
     ["#/prereg", ".prow"],
+    ["#/nptel", ".nrow"],
     ["#/minors", ".minors__list li"],
     ["#/minors/robo", ".basket"],
     ["#/minors/aids", ".basket"],
@@ -163,7 +177,7 @@ const check = (ok, what) => {
     await m.waitForSelector(sel);
     await m.waitForTimeout(150);
     const [sw2, w, tabs] = await m.evaluate(() => [document.documentElement.scrollWidth, innerWidth, (() => { const t = document.querySelector(".tabs"); return t.scrollWidth <= t.clientWidth; })()]);
-    if (!hash) check(tabs, "phone: all five tabs fit without scrolling");
+    if (!hash) check(tabs, "phone: all six tabs fit without scrolling");
     const device = devices["iPhone 13"].viewport.width;
     check(sw2 <= device && w <= device, `phone ${hash || "#/courses"}: no sideways scroll or zoom-out (${sw2}/${w}, screen ${device})`);
   }

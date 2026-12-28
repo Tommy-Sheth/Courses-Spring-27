@@ -1,0 +1,24 @@
+{
+  "term": "January to April 2027",
+  "checked": "2026-12-28",
+  "links": {
+    "timeline": "https://docs.google.com/document/d/e/2PACX-1vSHRFGtwX0KKjyWtq6cmHE57DdTPYKgB2vZsjsfFXUEY1rm3reOSQDLvGh3JhonocQjjZYwW29-h_9x/pub",
+    "courseList": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSz6GoLkrrth1gjHNBbVYu-HKvXBPVAK8Hxn5nQt9YlHSF7Ic8FbkZUweLv_MVEo23FY8-1-QyVjjkD/pubhtml",
+    "enrol": "https://nptel.ac.in/courses#semester=jan2027",
+    "swayam": "https://swayam.gov.in/nc_details/NPTEL",
+    "faq": "https://nptel.ac.in/faq",
+    "ruleBook": "https://acad.iitb.ac.in/sites/default/files/UG_RULE%20BOOK_14.08.2026.pdf"
+  },
+  "events": [
+    { "date": "2026-12-15", "what": "Course enrolment opens", "who": "nptel" },
+    { "date": "2027-01-04", "time": "10:00", "what": "Exam registration form opens", "who": "nptel" },
+    { "date": "2027-01-12", "what": "Submit the IIT Bombay form by this date", "note": "Advised, not a strict deadline", "who": "iitb", "key": true },
+    { "date": "2027-01-18", "what": "Courses start (12 weeks, and the first 4 and 8 week set)", "who": "nptel" },
+    { "date": "2027-01-25", "time": "17:00", "what": "Enrolment closes for courses starting 18 January", "who": "nptel", "key": true },
+    { "date": "2027-02-08", "time": "17:00", "what": "Exam registration closes for courses starting 18 January", "note": "NPTEL lists both 8 and 12 February; use the earlier one", "who": "nptel", "key": true },
+    { "date": "2027-02-15", "time": "17:00", "what": "Second 4 and 8 week set starts, and its enrolment closes", "who": "nptel", "key": true },
+    { "date": "2027-03-08", "time": "17:00", "what": "Exam registration closes for courses starting 15 February", "note": "NPTEL lists both 8 and 12 March; use the earlier one", "who": "nptel", "key": true },
+    { "date": "2027-03-20", "end": "2027-03-21", "what": "Exams: first 4 and 8 week set", "note": "NPTEL may also use 19 March", "who": "nptel" },
+    { "date": "2027-04-16", "end": "2027-04-25", "what": "Exams: 12 weeks and second set (16–18 and 23–25 April)", "note": "NPTEL may also use 19 and 26 April", "who": "nptel" }
+  ]
+}

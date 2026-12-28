@@ -10,6 +10,7 @@ export type Route =
   | { tab: "professors"; prof?: string }
   | { tab: "planner" }
   | { tab: "prereg"; query?: string }
+  | { tab: "nptel"; query?: string }
   | { tab: "minors"; minor?: string }
   | { tab: "compare"; codes?: string[] }
   | { tab: "about" };
@@ -20,6 +21,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === "professors") return { tab: "professors", prof: parts[1] || undefined };
   if (parts[0] === "planner") return { tab: "planner" };
   if (parts[0] === "prereg") return { tab: "prereg", query };
+  if (parts[0] === "nptel") return { tab: "nptel", query };
   if (parts[0] === "minors") return { tab: "minors", minor: parts[1] || undefined };
   if (parts[0] === "compare") return { tab: "compare", codes: new URLSearchParams(query).getAll("c").slice(0, 3) };
   if (parts[0] === "about") return { tab: "about" };
@@ -30,6 +32,7 @@ export function href(r: Route) {
   if (r.tab === "professors") return `#/professors${r.prof ? "/" + encodeURIComponent(r.prof) : ""}`;
   if (r.tab === "planner") return "#/planner";
   if (r.tab === "prereg") return `#/prereg${r.query ? "?" + r.query : ""}`;
+  if (r.tab === "nptel") return `#/nptel${r.query ? "?" + r.query : ""}`;
   if (r.tab === "minors") return `#/minors${r.minor ? "/" + encodeURIComponent(r.minor) : ""}`;
   if (r.tab === "about") return "#/about";
   if (r.tab === "compare") {
