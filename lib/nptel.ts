@@ -37,7 +37,7 @@ export function useNptel() {
   const [data, setData] = useState<Nptel | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    fetch(`${BASE}/data/nptel.json`)
+    fetch(`${BASE}/data/nptel.json`, { cache: "no-cache" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

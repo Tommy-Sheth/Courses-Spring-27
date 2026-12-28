@@ -11,7 +11,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => Promise.all(CORE.map((p) => c.add(new URL(p, scope).href).catch(() => null))))
+      .then((c) => Promise.all(CORE.map((p) => c.add(new Request(new URL(p, scope).href, { cache: "no-cache" })).catch(() => null))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -47,8 +47,9 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
+  // the page and data files are checked with the server each time: the browser may otherwise reuse an older copy for a while
   e.respondWith(
-    fetch(req)
+    fetch(req, req.mode === "navigate" || url.pathname.includes("/data/") ? { cache: "no-cache" } : undefined)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

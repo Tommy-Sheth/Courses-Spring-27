@@ -7,7 +7,7 @@ let pending: Promise<Descriptions | null> | null = null;
 
 /** descriptions.json is about 1 MB, so it is fetched only when a course page first needs it, then kept. */
 export function loadDescriptions() {
-  pending ??= fetch(`${BASE}/data/descriptions.json`)
+  pending ??= fetch(`${BASE}/data/descriptions.json`, { cache: "no-cache" })
     .then((r) => (r.ok ? (r.json() as Promise<Descriptions>) : null))
     .catch(() => {
       pending = null;

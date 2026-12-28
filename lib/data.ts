@@ -136,22 +136,38 @@ export function useData() {
   const [raw, setRaw] = useState<{ catalog: Catalog; grades: Grades; prereg: PreregData | null; minors: MinorsData | null; changes: Changes | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    Promise.all([
-      fetch(`${BASE}/data/catalog.json`).then((r) => {
-        if (!r.ok) throw new Error(`catalog.json: HTTP ${r.status}`);
-        return r.json();
-      }),
-      fetch(`${BASE}/data/grades.json`)
-        .then((r) => (r.ok ? r.json() : { meta: { updated: "", semesters: [] }, offerings: [] }))
-        .catch(() => ({ meta: { updated: "", semesters: [] }, offerings: [] })),
-      ...["prereg", "minors", "changes"].map((f) =>
-        fetch(`${BASE}/data/${f}.json`)
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null),
-      ),
-    ])
-      .then(([catalog, grades, prereg, minors, changes]) => setRaw({ catalog, grades, prereg, minors, changes }))
-      .catch((e) => setError(String(e.message ?? e)));
+    let seen = "";
+    let asked = 0;
+    let gone = false;
+    // "no-cache": ask the server every time, so a plain reload always shows the latest data
+    const text = (f: string) =>
+      fetch(`${BASE}/data/${f}.json`, { cache: "no-cache" }).then((r) => {
+        if (!r.ok) throw new Error(`${f}.json: HTTP ${r.status}`);
+        return r.text();
+      });
+    const load = async () => {
+      asked = Date.now();
+      const [catalog, grades, prereg, minors, changes] = await Promise.all([
+        text("catalog"),
+        text("grades").catch(() => '{"meta":{"updated":"","semesters":[]},"offerings":[]}'),
+        ...["prereg", "minors", "changes"].map((f) => text(f).catch(() => "null")),
+      ]);
+      const all = [catalog, grades, prereg, minors, changes].join("\n");
+      if (gone || all === seen) return;
+      const next = { catalog: JSON.parse(catalog), grades: JSON.parse(grades), prereg: JSON.parse(prereg), minors: JSON.parse(minors), changes: JSON.parse(changes) };
+      seen = all;
+      setRaw(next);
+    };
+    load().catch((e) => setError(String(e.message ?? e)));
+    // a tab left open picks up newer data when it is looked at again, with no reload
+    const back = () => {
+      if (document.visibilityState === "visible" && seen && Date.now() - asked > 5 * 60_000) load().catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", back);
+    };
   }, []);
   const data = useMemo(() => (raw ? index(raw.catalog, raw.grades, raw.prereg, raw.minors, raw.changes) : null), [raw]);
   return { data, error };

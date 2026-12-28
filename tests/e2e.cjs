@@ -120,6 +120,28 @@ const check = (ok, what) => {
   await page.waitForSelector(".prow");
   check((await page.locator(".prow").count()) > 100, "pre-registration rows load");
   /* NPTEL */
+  await page.goto(URL + "#/prereg");
+  await page.locator('button[aria-label^="Shortlist "]').first().click();
+  const starred = () => page.locator('button[aria-label$="from shortlist"]').count();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Page.reload", { ignoreCache: true });
+  await page.waitForTimeout(1500);
+  await cdp.detach();
+  check((await starred()) === 1, "shortlist is kept after a hard refresh");
+  // newer data reaches a plain reload, with the shortlist untouched
+  const fsx = require("fs");
+  const file = require("path").join(__dirname, "..", "out", "data", "catalog.json");
+  const original = fsx.readFileSync(file, "utf8");
+  try {
+    const changed = JSON.parse(original);
+    changed.meta.updated = "2099-01-01";
+    fsx.writeFileSync(file, JSON.stringify(changed));
+    await page.reload();
+    await page.waitForTimeout(1500);
+    check((await page.locator("body").innerText()).includes("2099") && (await starred()) === 1, "a plain reload shows new data and keeps the shortlist");
+  } finally {
+    fsx.writeFileSync(file, original);
+  }
   await page.goto(URL + "#/nptel");
   await page.waitForSelector(".nrow");
   check((await page.locator(".nrow").count()) === 60, "NPTEL courses load, a page at a time");
