@@ -149,6 +149,11 @@ const check = (ok, what) => {
   const means = (await page.locator(".row__mean").allTextContents()).slice(0, 40).filter(Boolean).map(Number);
   check(means.length > 5 && means.every((x, n) => !n || means[n - 1] >= x), "sorts by the last offering's mean grade");
   check((await saved()) === before && before.includes("course-finder.shortlist.v1"), "sorting leaves saved data as it was");
+  await page.goto(URL + "#/courses?noadv=1");
+  await page.waitForSelector(".row");
+  const shown = await page.locator(".row__code").allTextContents();
+  check(shown.length > 0 && (await page.getByLabel("Hide Advanced courses").isChecked()), "advanced courses can be hidden");
+  check((await saved()) === before, "hiding them leaves saved data as it was");
   await page.goto(URL + "#/nptel");
   await page.waitForSelector(".nrow");
   check((await page.locator(".nrow").count()) === 60, "NPTEL courses load, a page at a time");

@@ -11,13 +11,14 @@ export type Filters = {
   slot: string;
   fits: boolean;
   graded: boolean;
+  noadv: boolean;
   can: boolean;
   prereg: boolean;
   minor: string;
   sort: Sort;
 };
 
-export const NO_FILTERS: Filters = { q: "", depts: [], level: "", type: "", cat: "", fams: [], slot: "", fits: false, graded: false, can: false, prereg: false, minor: "", sort: "code" };
+export const NO_FILTERS: Filters = { q: "", depts: [], level: "", type: "", cat: "", fams: [], slot: "", fits: false, graded: false, noadv: false, can: false, prereg: false, minor: "", sort: "code" };
 
 const SORTS: Sort[] = ["code", "name", "mean", "size", "fail", "lastmean", "lastfail"];
 
@@ -33,6 +34,7 @@ export function parseFilters(p: URLSearchParams): Filters {
     slot: p.get("slot") ?? "",
     fits: p.get("fits") === "1",
     graded: p.get("graded") === "1",
+    noadv: p.get("noadv") === "1",
     can: p.get("can") === "1",
     prereg: p.get("prereg") === "1",
     minor: p.get("minor") ?? "",
@@ -51,6 +53,7 @@ export function serializeFilters(f: Filters): URLSearchParams {
   if (f.slot) p.set("slot", f.slot);
   if (f.fits) p.set("fits", "1");
   if (f.graded) p.set("graded", "1");
+  if (f.noadv) p.set("noadv", "1");
   if (f.can) p.set("can", "1");
   if (f.prereg) p.set("prereg", "1");
   if (f.minor) p.set("minor", f.minor);

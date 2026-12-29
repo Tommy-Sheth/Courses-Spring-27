@@ -118,6 +118,8 @@ export function CoursesView({
       if (f.slot && !slots.includes(f.slot)) return false;
       if (f.fams.length && !slots.some((s) => f.fams.some((x) => famMatch(x, s)))) return false;
       if (f.graded && !data.offeringsByCode.has(c.code)) return false;
+      // ASC's own course category
+      if (f.noadv && c.category?.startsWith("Advanced Course")) return false;
       if (f.prereg && !data.preregByCode.has(c.code)) return false;
       if (f.minor && !(data.minorsByCode.get(c.code) ?? []).some((e) => e.minor.id === f.minor)) return false;
       if (f.can && verdicts.get(c.code)?.status === "no") return false;
@@ -234,6 +236,10 @@ export function CoursesView({
             <label className="check">
               <input type="checkbox" checked={f.graded} onChange={(e) => set({ graded: e.target.checked })} />
               Has grading history
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={f.noadv} onChange={(e) => set({ noadv: e.target.checked })} />
+              Hide Advanced courses
             </label>
           </div>
           <div className="slots" role="group" aria-label="Slot">
