@@ -82,9 +82,12 @@ export default function Page() {
     <div className="app">
       <header className="top">
         <div className="top__brand">
-          <a href={href({ tab: "courses" })} className="wordmark">
-            Course Finder
-          </a>
+          <span className="top__name">
+            <a href={href({ tab: "courses" })} className="wordmark">
+              Course Finder
+            </a>
+            <span className="top__by">Made by Rudra</span>
+          </span>
           <span className="top__meta">{meta?.semester ? `${meta.semester}, IIT Bombay` : "IIT Bombay"}</span>
         </div>
         <nav className="tabs" aria-label="Sections">
@@ -188,6 +191,7 @@ export default function Page() {
               </>
             )}
           </p>
+          <p>Made by Rudra</p>
         </footer>
       )}
     </div>

@@ -271,6 +271,17 @@ textarea {
   text-decoration: none;
   line-height: 1.1;
 }
+.top__name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+.top__by {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
 .top__meta {
   font-size: var(--fs-xs);
   color: var(--muted);
@@ -2358,6 +2369,13 @@ table.cmp {
   .top__brand {
     flex: 1;
     padding-bottom: 4px;
+  }
+  /* keep the credit on the title's line so the header stays the same height */
+  .top__name {
+    column-gap: 5px;
+  }
+  .top__by {
+    font-size: 0.625rem;
   }
   .tabs {
     order: 3;

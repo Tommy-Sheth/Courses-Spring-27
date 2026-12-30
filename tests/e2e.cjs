@@ -154,6 +154,7 @@ const check = (ok, what) => {
   const shown = await page.locator(".row__code").allTextContents();
   check(shown.length > 0 && (await page.getByLabel("Hide Advanced courses").isChecked()), "advanced courses can be hidden");
   check((await saved()) === before, "hiding them leaves saved data as it was");
+  check(await page.locator(".top__by").isVisible(), "header shows who made it");
   await page.goto(URL + "#/nptel");
   await page.waitForSelector(".nrow");
   check((await page.locator(".nrow").count()) === 60, "NPTEL courses load, a page at a time");
