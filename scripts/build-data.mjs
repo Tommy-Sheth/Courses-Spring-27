@@ -30,6 +30,8 @@ const P = {
   bundle: path.join(ROOT, "data/asc/asc-courses-bundle.json"),
   portal: path.join(ROOT, "data/asc/prereg-portal.json"),
   credits: path.join(ROOT, "data/asc/credits.json"),
+  // quick refresh: only the running-courses part of the scrape (see README, "Refreshing the data")
+  current: path.join(ROOT, "data/asc/current.json"),
   prereq: path.join(ROOT, "data/source/Prerequisite.xlsx"),
   out: path.join(ROOT, "public/data"),
 };
@@ -171,7 +173,10 @@ async function readJson(file, fallback) {
 }
 
 async function main() {
-  const b = await readJson(P.bundle, null);
+  let b = await readJson(P.bundle, null);
+  // Quick refresh: running courses and credits only. Grades, descriptions and pre-registration stay as they are.
+  const quick = !b && (await readJson(P.current, null));
+  if (quick) b = { version: 1, scraped: quick.scraped, current: quick.current, credits: quick.credits ?? {}, past: {}, grades: {}, prereg: null, details: {} };
   if (!b) throw new Error(`Missing ${path.relative(ROOT, P.bundle)}. Run scripts/scrape-asc.browser.js on ASC and save the download there.`);
   const { dict } = b.current;
   const D = (i) => (i == null ? "" : dict[i] ?? "");
@@ -241,6 +246,8 @@ async function main() {
   } catch (e) {
     console.log("Prerequisite sheet skipped:", e.message);
   }
+  const previous = await readJson(path.join(P.out, "catalog.json"), null);
+  if (quick && previous) for (const o of previous.courses) if (o.credits && courses.has(o.code) && !courses.get(o.code).credits) courses.get(o.code).credits = o.credits;
   const credits = { ...(await readJson(P.credits, {})), ...(b.credits ?? {}) };
   for (const [code, cr] of Object.entries(credits)) {
     const c = courses.get(prettyCode(code));
@@ -248,7 +255,7 @@ async function main() {
   }
   // ---- descriptions from ASC's syllabus pages; their credit totals fill courses that still have none
   const { buildDescriptions } = await import("./descriptions.mjs");
-  const desc = await buildDescriptions({ root: ROOT, catalog: { courses: [...courses.values()] }, bundle: b });
+  const desc = quick ? { notes: [], credits: new Map(), data: null } : await buildDescriptions({ root: ROOT, catalog: { courses: [...courses.values()] }, bundle: b });
   for (const n of desc.notes) console.log("  " + n);
   let filled = 0;
   for (const c of courses.values()) {
@@ -262,6 +269,8 @@ async function main() {
   // ---- grading statistics
   const offerings = [];
   let hidden = 0;
+  const keptGrades = quick ? await readJson(path.join(P.out, "grades.json"), null) : null;
+  if (keptGrades) offerings.push(...keptGrades.offerings);
   for (const [semKey, byCode] of Object.entries(b.grades)) {
     for (const [rawCode, counts] of Object.entries(byCode)) {
       const info = b.past[semKey]?.[rawCode];
@@ -283,6 +292,7 @@ async function main() {
   }
   offerings.sort((a, x) => a.code.localeCompare(x.code, "en", { numeric: true }) || x.semKey.localeCompare(a.semKey));
   const semKeys = [...new Set(offerings.map((o) => o.semKey))].sort().reverse();
+  if (keptGrades) console.log(`quick refresh: grading statistics (${semKeys.length} semesters), descriptions and pre-registration kept as they were`);
 
   const list = [...courses.values()].sort((a, x) => a.code.localeCompare(x.code, "en", { numeric: true }));
   const updated = b.scraped.slice(0, 10);
@@ -290,7 +300,7 @@ async function main() {
     semester: semLabel(`${b.current.year}-${b.current.semester}`),
     updated,
     sources: ["Running Courses", "Grading Statistics", "Pre-registration criteria", "Course Information", ...(desc.data ? ["Course Syllabus"] : []), ...(matched ? ["prerequisite sheet"] : [])],
-    preregSemester: prereg ? prereg.meta.semester : b.prereg?.semester ? semLabel(b.prereg.semester) : null,
+    preregSemester: prereg ? prereg.meta.semester : b.prereg?.semester ? semLabel(b.prereg.semester) : quick ? (await readJson(path.join(P.out, "catalog.json"), null))?.meta.preregSemester ?? null : null,
   };
   await fs.mkdir(P.out, { recursive: true });
   const before = await readJson(path.join(P.out, "catalog.json"), null);
@@ -302,7 +312,7 @@ async function main() {
     console.log(`changes since ${changes.from ?? "nothing"}: ${changes.added.length} new, ${changes.removed.length} gone, ${changes.changed.length} changed, ${changes.seats.length} seat changes`);
   }
   await fs.writeFile(path.join(P.out, "catalog.json"), JSON.stringify({ meta, courses: list }));
-  await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated, semesters: semKeys.map(semLabel), minClass: MIN_CLASS }, offerings }));
+  await fs.writeFile(path.join(P.out, "grades.json"), JSON.stringify({ meta: { updated: keptGrades?.meta.updated ?? updated, semesters: semKeys.map(semLabel), minClass: MIN_CLASS }, offerings }));
   if (prereg) {
     prereg.meta.updated = portal.updated ?? updated;
     await fs.writeFile(path.join(P.out, "prereg.json"), JSON.stringify(prereg));

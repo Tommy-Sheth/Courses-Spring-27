@@ -127,6 +127,8 @@ To refresh the data later, repeat step 2 and push.
 
 ## Refreshing the data
 
+**Quick refresh (running courses and credits only):** run the first two steps of `scripts/scrape-asc.browser.js` on ASC, save the result as `data/asc/current.json` (`{scraped, current, credits}`) and run `npm run build:data`. Grading statistics, descriptions and pre-registration stay as they were; What changed is regenerated from the new running courses.
+
 1. Log in to ASC in your browser, open the console (F12) and paste `scripts/scrape-asc.browser.js`.
    Set `CURRENT` (the semester you are planning) and `GRADED` (past semesters) at the top first.
    It downloads `asc-courses-bundle.json` when done, in about 25 minutes for 9 semesters and the
