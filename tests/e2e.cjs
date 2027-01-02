@@ -115,6 +115,49 @@ const check = (ok, what) => {
   await page.check('label:has-text("No classes before 9:30") input');
   check((await page.locator(".option__costs").count()) === opts, "preferences keep every option");
 
+  /* manual overrides */
+  const dlg = page.locator("dialog.drawer--wide");
+  const planned = () => page.locator(".plan__item").count();
+  const planBefore = await planned();
+  await page.click('button:has-text("Add a course or tutorial by hand")');
+  await dlg.waitFor({ state: "visible" });
+  await dlg.locator('button[type="submit"]:has-text("Save")').click();
+  check((await dlg.locator('[role="alert"]').count()) === 1, "override: saving an empty form lists what is missing");
+  await dlg.locator('input[placeholder="XX 101"]').fill("zz901");
+  await dlg.locator("label:has(span:text-is('Name')) input").fill("My tutorial");
+  await dlg.locator('select[aria-label="Add the times of an institute slot"]').selectOption("5A");
+  await dlg.locator('input[placeholder="LT 101"]').fill("LH 999");
+  await dlg.locator("textarea").fill("optional, moved by the prof");
+  await dlg.locator('button[type="submit"]:has-text("Save")').click();
+  await page.waitForSelector('.plan__item:has(.plan__top a:has-text("ZZ 901"))');
+  const zz = page.locator('.plan__item:has(.plan__top a:has-text("ZZ 901"))');
+  check((await planned()) === planBefore + 1, "override: a course added by hand joins the plan");
+  check(/Added by you/.test(await zz.textContent()) && /LH 999/.test(await zz.textContent()) && /moved by the prof/.test(await zz.textContent()), "override: added course shows its tag, venue and remark");
+  await page.reload();
+  await page.waitForSelector('.plan__item:has(.plan__top a:has-text("ZZ 901"))');
+  check((await page.locator(".myedits").textContent()).includes("Your manual edits (1)"), "override: edits survive a reload and are listed");
+  // edit an ASC course: change its venue, then put it back
+  const cs = page.locator('.plan__item:has(.plan__top a:has-text("CS 218"))');
+  await cs.locator('button:has-text("Edit")').click();
+  await dlg.waitFor({ state: "visible" });
+  await dlg.locator('input[placeholder="LT 101"]').first().fill("Hand-typed hall 7");
+  await dlg.locator('button[type="submit"]:has-text("Save")').click();
+  await page.waitForSelector('.plan__item:has(.plan__top a:has-text("CS 218")) .tag--mine');
+  check(/Hand-typed hall 7/.test(await cs.textContent()) && /Edited by you/.test(await cs.textContent()), "override: edited venue wins over ASC and is tagged");
+  await page.goto(URL + "#/courses/CS%20218");
+  await page.waitForSelector(".detail");
+  check((await page.locator(".detail .disagree:has-text(\"You edited this course\")").count()) === 1, "override: course page says it was edited and shows ASC's version");
+  await page.goto(URL + "#/planner");
+  await page.waitForSelector(".myedits");
+  await page.locator('.myedits li:has-text("CS 218") button:has-text("Reset to ASC")').click();
+  check(!/Hand-typed/.test(await page.locator(".plan__item:has(.plan__top a:has-text('CS 218'))").textContent()), "override: reset brings ASC's venue back");
+  await page.locator('.myedits li:has-text("ZZ 901") button:has-text("Delete")').click();
+  await page.waitForTimeout(150);
+  check((await planned()) === planBefore && (await page.locator(".myedits").count()) === 0, "override: deleting an added course removes it from the plan too");
+  // share link never carries manual additions
+  const stillHas = await page.evaluate(() => localStorage.getItem("course-finder.overrides.v1"));
+  check(stillHas === null, "override: nothing is left in storage once all edits are gone");
+
   /* pre-registration and about */
   await page.goto(URL + "#/prereg");
   await page.waitForSelector(".prow");
@@ -216,6 +259,19 @@ const check = (ok, what) => {
     const device = devices["iPhone 13"].viewport.width;
     check(sw2 <= device && w <= device, `phone ${hash || "#/courses"}: no sideways scroll or zoom-out (${sw2}/${w}, screen ${device})`);
   }
+
+  await m.goto(URL + "#/planner");
+  await m.waitForSelector(".planner");
+  await m.click('button:has-text("Add a course or tutorial by hand")');
+  await m.waitForSelector("dialog.drawer--wide[open]");
+  await m.locator('dialog.drawer--wide select[aria-label="Add the times of an institute slot"]').selectOption("5A");
+  await m.waitForTimeout(150);
+  const [ew, ed] = await m.evaluate(() => {
+    const d = document.querySelector("dialog.drawer--wide");
+    return [d.scrollWidth, d.clientWidth];
+  });
+  check(ew <= ed + 1, `phone: override editor has no sideways scroll (${ew}/${ed})`);
+  await m.locator('dialog.drawer--wide button:has-text("Cancel")').click();
 
   await browser.close();
   server.close();

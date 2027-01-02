@@ -2662,3 +2662,155 @@ table.cmp {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- manual overrides (Planner) */
+.drawer--wide {
+  width: min(620px, 100%);
+}
+.ov {
+  align-content: start;
+}
+.ov__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ov__sec {
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ov__sec legend {
+  font-weight: 600;
+  padding: 0 6px;
+  font-size: var(--fs-s);
+}
+.ov__meets {
+  display: grid;
+  gap: 6px;
+}
+.ov__meet {
+  display: grid;
+  grid-template-columns: 64px 64px auto 64px minmax(0, 1fr) 28px;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-s);
+}
+.ov__meet select,
+.ov__meet input {
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.ov__x {
+  height: 28px;
+  width: 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ov__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ov__add select {
+  height: 28px;
+  font-size: var(--fs-s);
+}
+.ov__danger {
+  font-size: var(--fs-s);
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+.ov .field input,
+.ov .field select,
+.ov .field textarea {
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.ov .field input,
+.ov .field select {
+  height: 34px;
+  padding: 0 8px;
+}
+.ovbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+.ovbar .fine {
+  margin: 0;
+}
+.tag--mine {
+  background: var(--ink);
+  color: var(--paper);
+}
+.plan__note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.plan__ctl .plan__edit {
+  width: auto;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+.myedits {
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.myedits h3 {
+  font-size: var(--fs-m);
+  margin: 0 0 4px;
+}
+.myedits ul {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.myedits li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: var(--fs-s);
+}
+.myedits__btns {
+  display: inline-flex;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .ov__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov__meet {
+    grid-template-columns: 64px minmax(0, 1fr) auto minmax(0, 1fr) 28px;
+  }
+  .ov__meet input:nth-of-type(3) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ov__meet .ov__x {
+    grid-column: 5;
+    grid-row: 1;
+  }
+}

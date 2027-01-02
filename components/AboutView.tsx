@@ -123,7 +123,7 @@ export function AboutView({ data, pwa }: { data: Data; pwa: ReturnType<typeof us
       <section>
         <h3>Privacy</h3>
         <ul>
-          <li>Your details, minors, plan, shortlist, hidden courses and comparisons stay in this browser. They are never put in a link (a shared plan link carries only course codes), and the site has no server to send them to.</li>
+          <li>Your details, minors, plan, shortlist, hidden courses, comparisons and manual edits stay in this browser. They are never put in a link (a shared plan link carries only course codes), and the site has no server to send them to.</li>
           <li>No student data is published: grades are counts per course, and classes with fewer than {data.grades.meta.minClass ?? 5} students show no grades at all.</li>
           <li>The site makes no requests to anyone else: no analytics, no outside fonts.</li>
         </ul>

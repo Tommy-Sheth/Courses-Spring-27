@@ -1,7 +1,7 @@
 /** Calendar (.ics) and timetable image exports for the planner. Everything is built in the browser. */
 import { DAYS, DAY_END, DAY_START, GRID_SLOTS, LAB_SLOTS, fmtTime, type PlacedSession } from "./slots";
 
-export type ExportItem = { code: string; name: string; color: string; sessions: PlacedSession[]; instructors: string[]; slot: string };
+export type ExportItem = { code: string; name: string; color: string; sessions: PlacedSession[]; instructors: string[]; slot: string; /** the student's own remark */ note?: string; /** edited or added by hand */ manual?: boolean };
 
 /* ---------- .ics */
 
@@ -64,7 +64,7 @@ export function buildIcs(items: ExportItem[], first: string, last: string, calNa
       const offset = (s.day + 1 - start.getUTCDay() + 7) % 7;
       const day = new Date(start.getTime() + offset * 86400000);
       if (day > end) return;
-      const desc = [`Slot ${s.slot}`, it.instructors.length ? `Professors: ${it.instructors.join(", ")}` : ""].filter(Boolean).join("\n");
+      const desc = [`Slot ${s.slot}`, it.instructors.length ? `Professors: ${it.instructors.join(", ")}` : "", it.manual ? "Edited or added by hand, not from ASC" : "", it.note ? `Note: ${it.note}` : ""].filter(Boolean).join("\n");
       lines.push(
         "BEGIN:VEVENT",
         `UID:${it.code.replace(/\s+/g, "")}-${s.slot}-${DAYS[s.day]}-${k}-${first}@course-finder`,

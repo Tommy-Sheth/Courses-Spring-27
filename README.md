@@ -51,6 +51,16 @@ the course syllabus pages and the pre-registration pages), departments' own mino
   their own lane. Clashes are hatched in red. Click a free slot or lab slot to list the courses that run
   in it. Copy the list for ASC, download it as CSV, share it as a link, add it to your calendar (.ics,
   weekly events in India time) or save the timetable as an image.
+- **Manual edits** (in the Planner): when ASC is wrong or changes after this site was last refreshed,
+  press **Edit** on a planned course to change its name, credits, department, kind, professors,
+  registration limit, slot times and venue (per section or per meeting) and add a remark, or press
+  **Add a course or tutorial by hand** for something ASC doesn't list (code, name, sections, institute
+  slots or exact times, venue, remark). Your version wins over ASC's wherever you changed something and
+  is tagged "Edited by you" / "Added by you" everywhere, with ASC's original shown on the course page.
+  Anything left alone keeps following ASC, and eligibility stays ASC's (a course you add isn't checked).
+  "Reset to ASC" undoes an edit. If ASC later changes a course you edited, or drops it, the Planner says
+  so. Edits can be saved to a file and loaded back. They live in this browser only: they are not put in
+  share links, and added courses are left out of the NPTEL list.
 
 ### Can I take it?
 
@@ -76,7 +86,7 @@ Where a detail is missing the answer is "Can't tell yet", with what to add. Alwa
 
 ## Privacy
 
-- **Your details, minors, plan, shortlist, hidden courses and comparisons never leave your browser.** They are kept in localStorage, are
+- **Your details, minors, plan, shortlist, hidden courses, comparisons and manual edits never leave your browser.** They are kept in localStorage, are
   never put in a link, and the site has no server to send them to. The font is served from the site
   itself, so pages make no requests to anyone else. "Clear my details" removes them.
 - **No student data is published.** The scrapers read course-level pages only: section rosters, the
@@ -157,7 +167,7 @@ The IDC (Design) and IEOR minors are not offered and are left out.
 ## Tests
 
 ```bash
-npm test             # eligibility rules, timetable builder, minor progress, plan links, calendar export
+npm test             # eligibility rules, timetable builder, minor progress, plan links, calendar export, manual edits
 npm run build && npm run test:e2e   # the built site in a browser: desktop, phone (no sideways scroll), offline
 ```
 

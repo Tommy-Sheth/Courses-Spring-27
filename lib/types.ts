@@ -30,6 +30,10 @@ export type Course = {
   equivalents?: string;
   instructorConsent?: string;
   remarks?: string;
+  /** Set only on the student's own copy: "edited" changes an ASC course, "added" is a course they made up. Never in the data files. */
+  local?: "edited" | "added";
+  /** The student's own remark (manual override). */
+  myNote?: string;
 };
 
 export type Catalog = {

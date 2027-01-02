@@ -7,7 +7,7 @@ import { failRate, fmtMean, fmtPct, letterTotal, meanGrade, medianGrade, mergeCo
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile } from "@/lib/profile";
 import { go, href } from "@/lib/route";
-import { sectionsClash, slotLabel } from "@/lib/slots";
+import { sectionsClash, slotLabel, sectionSlotText } from "@/lib/slots";
 import { CodeText, sessionText } from "./CourseDetail";
 import { EligBadge } from "./Elig";
 import { GradeCompare, SERIES } from "./GradeStrip";
@@ -133,7 +133,7 @@ export function CompareView({
                     {courses[i].sections.map((s, k) => (
                       <li key={k}>
                         {s.division ? <b>{s.division}: </b> : null}
-                        slot {slotLabel(s.slots)}
+                        slot {sectionSlotText(s)}
                         <br />
                         <small className="muted">{sessionText(s) || "No times listed"}</small>
                       </li>

@@ -322,6 +322,7 @@ export function CoursesView({
                   <span className="row__name">
                     <span>
                       {c.name}
+                      {c.local && <span className="tag tag--mine">{c.local === "added" ? "Added by you" : "Edited by you"}</span>}
                       {pre?.map((e) => (
                         <span key={e.group.id} className="tag">
                           {e.group.id === "high-demand" ? "High-demand" : `${e.group.name} round`}

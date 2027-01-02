@@ -137,6 +137,11 @@ export function slotLabel(slots: string[]) {
   return [...parts, ...rest].join(", ") || "No slot";
 }
 
+/** A section's slot for display: its slot codes, or "Custom times" for meetings typed in by hand. */
+export function sectionSlotText(sec: { slots: string[]; meetings?: unknown[] }) {
+  return sec.slots.length || !sec.meetings?.length ? slotLabel(sec.slots) : "Custom times";
+}
+
 /** Slot families used for filtering: "1".."12", "L", "X". */
 export function slotFamily(slot: string) {
   const m = slot.match(/^(\d+)/);

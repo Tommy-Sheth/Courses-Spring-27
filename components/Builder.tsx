@@ -4,7 +4,7 @@ import { buildOptions, NO_PREFS, type Option, type Prefs } from "@/lib/builder";
 import type { Data } from "@/lib/data";
 import type { usePlan } from "@/lib/plan";
 import type { useProfile } from "@/lib/profile";
-import { DAYS, sectionSessions, slotLabel } from "@/lib/slots";
+import { DAYS, sectionSessions, sectionSlotText } from "@/lib/slots";
 import type { PlanItem, Role } from "@/lib/types";
 import { WeekGrid, type Block } from "./WeekGrid";
 
@@ -221,7 +221,7 @@ function OptionCard({ n, o, prefs, data, onApply, current }: { n: number; o: Opt
                       <b>{p.code}</b>
                     </td>
                     <td>{s?.division || (c && c.sections.length > 1 ? `Section ${p.section + 1}` : "")}</td>
-                    <td>Slot {s ? slotLabel(s.slots) : "?"}</td>
+                    <td>Slot {s ? sectionSlotText(s) : "?"}</td>
                     <td className="muted">{s?.instructors.join(", ")}</td>
                   </tr>
                 );
@@ -316,7 +316,7 @@ export function CorePicker({ data, plan, profile, onDetails }: { data: Data; pla
                     {firstYear.map((x) => (
                       <li key={x.code + x.section}>
                         <span>
-                          <b>{x.code}</b> {x.name} <span className="muted">({x.division}, slot {slotLabel(x.slots)})</span>
+                          <b>{x.code}</b> {x.name} <span className="muted">({x.division}, slot {sectionSlotText(x)})</span>
                         </span>
                         {plan.plan.some((q) => q.code === x.code && q.section === x.section && q.role === "fixed") ? (
                           <span className="muted">Fixed</span>
@@ -368,7 +368,7 @@ export function CorePicker({ data, plan, profile, onDetails }: { data: Data; pla
                                 className="chip"
                                 aria-pressed={inPlan?.role === "fixed" && inPlan.section === i}
                                 onClick={() => addFixed(c.code, i)}
-                                title={`Slot ${slotLabel(s.slots)}, ${s.instructors.join(", ") || "instructor not listed"}`}
+                                title={`Slot ${sectionSlotText(s)}, ${s.instructors.join(", ") || "instructor not listed"}`}
                               >
                                 {s.division || `Section ${i + 1}`}
                               </button>

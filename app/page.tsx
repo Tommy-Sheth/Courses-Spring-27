@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AboutView } from "@/components/AboutView";
 import { CompareView } from "@/components/CompareView";
 import { CoursesView } from "@/components/CoursesView";
@@ -13,6 +13,7 @@ import { ProfileDrawer } from "@/components/ProfileDrawer";
 import { UndoToast } from "@/components/Hide";
 import { useCompare } from "@/lib/compare";
 import { useData } from "@/lib/data";
+import { useOverrides, withOverrides } from "@/lib/overrides";
 import { useHidden } from "@/lib/hidden";
 import { usePlan } from "@/lib/plan";
 import { useProfile } from "@/lib/profile";
@@ -62,7 +63,10 @@ function useNotice() {
 }
 
 export default function Page() {
-  const { data, error } = useData();
+  const { data: base, error } = useData();
+  const overrides = useOverrides();
+  // the student's manual edits sit on top of ASC's data; with none this is the same object as `base`
+  const data = useMemo(() => (base ? withOverrides(base, overrides.store) : null), [base, overrides.store]);
   const { route, hash } = useRoute();
   const plan = usePlan();
   const profile = useProfile();
@@ -74,6 +78,16 @@ export default function Page() {
   const [details, setDetails] = useState(false);
   const openDetails = () => setDetails(true);
   const { theme, flip } = useTheme();
+
+  // an edit can shrink a course's sections: keep plan items pointing at a section that exists
+  useEffect(() => {
+    if (!data || !plan.ready) return;
+    for (const p of plan.plan) {
+      const n = data.byCode.get(p.code)?.sections.length;
+      if (n && p.section >= n) plan.setSection(p.code, 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, plan.plan, plan.ready]);
 
   const credits = data ? plan.plan.reduce((s, p) => s + (data.byCode.get(p.code)?.credits ?? 0), 0) : 0;
   const meta = data?.catalog.meta;
@@ -153,7 +167,7 @@ export default function Page() {
         {data && route.tab === "prereg" && <PreregView data={data} plan={plan} profile={profile} shortlist={shortlist} hide={hide} query={route.query ?? ""} onDetails={openDetails} />}
         {data && route.tab === "nptel" && <NptelView data={data} query={route.query ?? ""} />}
         {data && route.tab === "professors" && <ProfessorsView data={data} prof={route.prof} />}
-        {data && route.tab === "planner" && <PlannerView data={data} plan={plan} profile={profile} hash={hash} onDetails={openDetails} />}
+        {data && route.tab === "planner" && <PlannerView data={data} plan={plan} profile={profile} overrides={overrides} hash={hash} onDetails={openDetails} />}
         {data && route.tab === "minors" && <MinorsView data={data} plan={plan} profile={profile} minorId={route.minor} onDetails={openDetails} />}
         {data && route.tab === "compare" && <CompareView data={data} plan={plan} profile={profile} compare={compare} codes={route.codes} onDetails={openDetails} />}
         {data && route.tab === "about" && <AboutView data={data} pwa={pwa} />}

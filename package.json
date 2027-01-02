@@ -10,7 +10,7 @@
     "build:data": "node scripts/build-data.mjs",
     "build:nptel": "node scripts/build-nptel.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
-    "test": "node --import tsx --test tests/unit.test.ts",
+    "test": "node --import tsx --test tests/unit.test.ts tests/overrides.test.ts",
     "test:e2e": "node tests/e2e.cjs",
     "check:minors": "node scripts/minors.mjs"
   },

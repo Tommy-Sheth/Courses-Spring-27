@@ -1,30 +1,123 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Data } from "@/lib/data";
 import { allInstructors, profKey } from "@/lib/data";
 import { buildIcs, download, timetablePng, type ExportItem } from "@/lib/export";
+import { ascOf, type OvData, type Overrides } from "@/lib/overrides";
 import { failRate, fmtMean, fmtPct, meanGrade, mergeCounts } from "@/lib/grades";
 import { planFromHash, planToParam, type usePlan } from "@/lib/plan";
 import type { useProfile } from "@/lib/profile";
 import { go, href } from "@/lib/route";
-import { overlaps, sectionSessions, sectionsClash, slotLabel } from "@/lib/slots";
+import { overlaps, sectionSessions, sectionSlotText, sectionsClash, slotLabel } from "@/lib/slots";
 import { Builder, CorePicker, RolePick } from "./Builder";
 import { sectionName } from "./CourseDetail";
 import { MinorProgressSummary } from "./MinorsView";
+import { OverrideEditor, type EditorTarget } from "./OverrideEditor";
 import { GradeStrip } from "./GradeStrip";
 import { WeekGrid, type Block } from "./WeekGrid";
 
 type Plan = ReturnType<typeof usePlan>;
 
+/** Every venue a section meets in, for display. */
+const venuesOf = (sec: { venue?: string; slots: string[]; meetings?: { day: string; slot: string; start: string; end: string; venue?: string }[] }) =>
+  [...new Set([...sectionSessions(sec).map((x) => x.venue), sec.venue].filter((v): v is string => !!v))];
+
+/** The student's manual edits, with a way to review, back up and restore them. */
+function MyEdits({ data, overrides, plan, onEdit }: { data: Data; overrides: Overrides; plan: Plan; onEdit: (code: string) => void }) {
+  const file = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const info = (data as Partial<OvData>).ovInfo;
+  const codes = Object.keys(overrides.store).sort();
+  if (!codes.length && !msg) return null;
+  const doImport = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const n = overrides.importJson(await f.text());
+      setMsg(n ? `Loaded ${n} manual edit${n === 1 ? "" : "s"} from the file.` : "That file has no manual edits in it.");
+    } catch {
+      setMsg("That file couldn't be read. Use a file saved from this page.");
+    }
+    if (file.current) file.current.value = "";
+  };
+  return (
+    <section className="myedits" aria-label="Your manual edits">
+      <h3>Your manual edits ({codes.length})</h3>
+      <p className="fine">Saved on this device only. They win over ASC&apos;s data here, and nowhere else: always confirm on ASC.</p>
+      <ul>
+        {codes.map((code) => {
+          const ov = overrides.store[code];
+          const c = data.byCode.get(code);
+          const flags = [info?.orphans.includes(code) && "ASC no longer lists this course", info?.stale.includes(code) && "ASC changed it since you edited", info?.conflicts.includes(code) && "ASC now lists this code"].filter(Boolean);
+          return (
+            <li key={code}>
+              <span>
+                <b>{code}</b> {c?.name ?? ov.name ?? ""}
+                <span className="tag">{ov.kind === "add" && !ascOf(data, code) ? "Added" : "Edited"}</span>
+                {flags.length > 0 && <small className="warn"> {flags.join("; ")}</small>}
+              </span>
+              <span className="myedits__btns">
+                {c && (
+                  <button type="button" className="link" onClick={() => onEdit(code)}>
+                    Edit
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    if (!ascOf(data, code)) plan.remove(code); // a course you made up leaves the plan with it
+                    overrides.remove(code);
+                  }}
+                >
+                  {ov.kind === "add" && !ascOf(data, code) ? "Delete" : "Reset to ASC"}
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="actions">
+        <button type="button" className="btn btn--quiet btn--small" disabled={!codes.length} onClick={() => download(new Blob([overrides.exportJson()], { type: "application/json" }), "my-course-edits.json")}>
+          Save edits to a file
+        </button>
+        <button type="button" className="btn btn--quiet btn--small" onClick={() => file.current?.click()}>
+          Load edits from a file
+        </button>
+        <input ref={file} type="file" accept="application/json,.json" className="sr" tabIndex={-1} aria-hidden onChange={(e) => doImport(e.target.files?.[0])} />
+        {codes.length > 0 && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              if (window.confirm(`Remove all ${codes.length} manual edits? ASC's details come back, and courses you added by hand leave your plan.`)) {
+                codes.filter((c) => !ascOf(data, c)).forEach((c) => plan.remove(c));
+                overrides.clear();
+              }
+            }}
+          >
+            Remove all
+          </button>
+        )}
+      </div>
+      {msg && (
+        <p className="fine" role="status">
+          {msg}
+        </p>
+      )}
+    </section>
+  );
+}
+
 const COLORS = ["#2E6FBF", "#1F8A70", "#8A5CC2", "#B9741A", "#B84A7A", "#3B7F9E", "#6E7F2A", "#8C5A3C", "#5A6FD6", "#A14F3B"];
 
-export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Data; plan: Plan; profile: ReturnType<typeof useProfile>; hash: string; onDetails: () => void }) {
+export function PlannerView({ data, plan, profile, overrides, hash, onDetails }: { data: Data; plan: Plan; profile: ReturnType<typeof useProfile>; overrides: Overrides; hash: string; onDetails: () => void }) {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [first, setFirst] = useState("2027-01-04");
   const [last, setLast] = useState("2027-04-30");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [target, setTarget] = useState<EditorTarget>(null);
   const shared = useMemo(() => planFromHash(hash), [hash]);
 
   const items = useMemo(
@@ -80,13 +173,18 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
 
   useEffect(() => setQ(""), [plan.plan.length]);
 
+  // links carry only ASC courses: manual edits and additions stay on this device
+  const shareable = useMemo(() => plan.plan.filter((p) => data.byCode.get(p.code)?.local !== "added"), [plan.plan, data]);
   const asText = () =>
     items
-      .map((it, i) => `${i + 1}. ${it.code}  ${it.course.name}  [slot ${slotLabel(it.sec.slots)}]  ${it.sec.instructors.join(", ")}${it.sec.division ? "  (" + it.sec.division + ")" : ""}`)
+      .map((it, i) => {
+        const v = venuesOf(it.sec).join(", ");
+        return `${i + 1}. ${it.code}  ${it.course.name}  [slot ${sectionSlotText(it.sec)}]  ${it.sec.instructors.join(", ")}${it.sec.division ? "  (" + it.sec.division + ")" : ""}${v ? "  @ " + v : ""}${it.course.local ? "  [manual: " + (it.course.local === "added" ? "added by me" : "edited by me") + "]" : ""}${it.course.myNote ? "  // " + it.course.myNote : ""}`;
+      })
       .join("\n");
 
   const copy = async (what: "list" | "link") => {
-    const text = what === "list" ? asText() : `${window.location.origin}${window.location.pathname}#/planner?p=${planToParam(plan.plan)}`;
+    const text = what === "list" ? asText() : `${window.location.origin}${window.location.pathname}#/planner?p=${planToParam(shareable)}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
@@ -99,7 +197,7 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
   const semester = data.catalog.meta.semester ?? "Semester";
   const fileBase = `timetable-${semester.replace(/\s+/g, "-").toLowerCase()}`;
   const exportItems = (): ExportItem[] =>
-    items.map((it) => ({ code: it.code, name: it.course.name, color: it.color, sessions: sectionSessions(it.sec), instructors: it.sec.instructors, slot: slotLabel(it.sec.slots) }));
+    items.map((it) => ({ code: it.code, name: it.course.name, color: it.color, sessions: sectionSessions(it.sec), instructors: it.sec.instructors, slot: sectionSlotText(it.sec), ...(it.course.myNote ? { note: it.course.myNote } : {}), ...(it.course.local ? { manual: true } : {}) }));
   const canShare = typeof navigator !== "undefined" && "share" in navigator && typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const saveIcs = () => {
@@ -127,10 +225,11 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
   };
 
   const downloadCsv = () => {
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    // a leading = + - @ would run as a formula when the file is opened in a spreadsheet
+    const esc = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
     const rows = [
-      ["Priority", "Code", "Name", "Credits", "Slot", "Division", "Professors"],
-      ...items.map((it, i) => [String(i + 1), it.code, it.course.name, String(it.course.credits ?? ""), slotLabel(it.sec.slots), it.sec.division ?? "", it.sec.instructors.join("; ")]),
+      ["Priority", "Code", "Name", "Credits", "Slot", "Division", "Professors", "Venue", "Manual edit", "Remark"],
+      ...items.map((it, i) => [String(i + 1), it.code, it.course.name, String(it.course.credits ?? ""), sectionSlotText(it.sec), it.sec.division ?? "", it.sec.instructors.join("; "), venuesOf(it.sec).join("; "), it.course.local ?? "", it.course.myNote ?? ""]),
     ];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv" }));
@@ -180,6 +279,13 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
           )}
         </div>
 
+        <div className="ovbar">
+          <button type="button" className="btn btn--quiet btn--small" onClick={() => setTarget({ mode: "add" })}>
+            Add a course or tutorial by hand
+          </button>
+          <span className="fine">Or press Edit on any course below to change its slot, venue or professors.</span>
+        </div>
+
         <CorePicker data={data} plan={plan} profile={profile} onDetails={onDetails} />
 
         <div className="totals">
@@ -210,23 +316,36 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
                       <a href={href({ tab: "courses", code: it.code })}>
                         <b>{it.code}</b> {it.course.name}
                       </a>
+                      {it.course.local && <span className="tag tag--mine">{it.course.local === "added" ? "Added by you" : "Edited by you"}</span>}
                       <span className="plan__cr">{it.course.credits ? `${it.course.credits} cr` : ""}</span>
                     </div>
                     <RolePick code={it.code} role={it.role ?? "must"} onChange={(r) => plan.setRole(it.code, r)} />
                     <dl className="plan__facts">
                       <dt>Slot</dt>
-                      <dd>{slotLabel(it.sec.slots)}</dd>
+                      <dd>{sectionSlotText(it.sec)}</dd>
                       <dt>Professor</dt>
                       <dd>
                         {it.sec.instructors.length
                           ? it.sec.instructors.map((n, k) => (
                               <span key={n}>
                                 {k > 0 && ", "}
-                                <a href={href({ tab: "professors", prof: profKey(n) })}>{n}</a>
+                                {data.profByKey.has(profKey(n)) ? <a href={href({ tab: "professors", prof: profKey(n) })}>{n}</a> : n}
                               </span>
                             ))
                           : "Not listed"}
                       </dd>
+                      {venuesOf(it.sec).length > 0 && (
+                        <>
+                          <dt>Venue</dt>
+                          <dd>{venuesOf(it.sec).join(", ")}</dd>
+                        </>
+                      )}
+                      {it.course.myNote && (
+                        <>
+                          <dt>Remark</dt>
+                          <dd className="plan__note">{it.course.myNote}</dd>
+                        </>
+                      )}
                     </dl>
                     {it.course.sections.length > 1 && (
                       <select value={it.section} onChange={(e) => plan.setSection(it.code, Number(e.target.value))} aria-label={`Section for ${it.code}`}>
@@ -250,6 +369,9 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
                     <button type="button" onClick={() => plan.move(it.code, 1)} disabled={i === items.length - 1} aria-label={`Move ${it.code} down`}>
                       ↓
                     </button>
+                    <button type="button" className="plan__edit" onClick={() => setTarget({ mode: "edit", code: it.code })} aria-label={`Edit ${it.code}`} title="Edit slot, venue, professors, remark">
+                      Edit
+                    </button>
                     <button type="button" onClick={() => plan.remove(it.code)} aria-label={`Remove ${it.code}`}>
                       ✕
                     </button>
@@ -261,7 +383,7 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
         )}
         {missing.length > 0 && (
           <p className="muted">
-            Not running this semester: {missing.map((m) => m.code).join(", ")}.{" "}
+            Not in this semester&apos;s data: {missing.map((m) => m.code).join(", ")}.{" "}
             <button type="button" className="link" onClick={() => missing.forEach((m) => plan.remove(m.code))}>
               Remove them
             </button>
@@ -285,6 +407,9 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
           </div>
         )}
         <p className="fine">The list is in your priority order. Reorder with the arrows before you enter courses on ASC.</p>
+        {shareable.length < plan.plan.length && <p className="fine">The share link leaves out courses you added by hand, and it never carries your edits: the person who opens it sees ASC&apos;s details.</p>}
+
+        <MyEdits data={data} overrides={overrides} plan={plan} onEdit={(code) => setTarget({ mode: "edit", code })} />
 
         <MinorProgressSummary data={data} plan={plan} profile={profile} />
 
@@ -321,6 +446,20 @@ export function PlannerView({ data, plan, profile, hash, onDetails }: { data: Da
           </div>
         )}
       </section>
+
+      <OverrideEditor
+        data={data}
+        overrides={overrides}
+        target={target}
+        onClose={() => setTarget(null)}
+        onSaved={(code, isNew) => {
+          if (isNew) plan.add(code, 0);
+        }}
+        onRemoved={(code, deleted) => {
+          if (deleted) plan.remove(code);
+        }}
+        onTutorial={(prefill) => setTarget({ mode: "add", prefill })}
+      />
 
       <section className="planner__week" aria-label="Week timetable">
         <WeekGrid blocks={blocks} onSlot={(slot) => go({ tab: "courses", slot })} />

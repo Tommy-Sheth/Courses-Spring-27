@@ -92,7 +92,7 @@ export function NptelView({ data, query }: { data: Data; query: string }) {
 
   const list = useMemo(() => filterNptel(n?.courses ?? [], f, picks.has), [n, f, picks.has]);
   const chosen = useMemo(() => Object.keys(picks.picks).map((id) => n?.courses.find((c) => c.id === id)).filter((c): c is NptelCourse => !!c), [n, picks.picks]);
-  const six = useMemo(() => data.courses.filter((c) => c.credits === 6), [data]);
+  const six = useMemo(() => data.courses.filter((c) => c.credits === 6 && !c.local), [data]);
 
   if (error) return <p className="empty">Couldn&apos;t load the NPTEL list ({error}).</p>;
   if (!n) return <p className="loading">Loading NPTEL courses…</p>;

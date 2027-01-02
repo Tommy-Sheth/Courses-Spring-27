@@ -8,7 +8,8 @@ import type { useHidden } from "@/lib/hidden";
 import type { usePlan } from "@/lib/plan";
 import { courseVerdict, type useProfile } from "@/lib/profile";
 import { href } from "@/lib/route";
-import { DAYS, fmtTime, sectionSessions, slotLabel } from "@/lib/slots";
+import { DAYS, fmtTime, sectionSessions, sectionSlotText } from "@/lib/slots";
+import { ascOf } from "@/lib/overrides";
 import type { Course, Offering, RoundRule, WhoMatch, WhoRule } from "@/lib/types";
 import { useCourseText } from "@/lib/descriptions";
 import { fmtDate, reportUrl } from "./Disclaimer";
@@ -20,11 +21,32 @@ import { WeekGrid } from "./WeekGrid";
 type Plan = ReturnType<typeof usePlan>;
 type ProfileApi = ReturnType<typeof useProfile>;
 
+/** Shown on a course the student edited or added by hand: says so, and what ASC lists for comparison. */
+function MineBox({ data, course }: { data: Data; course: Course }) {
+  const asc = ascOf(data, course.code);
+  const line = (c: Course) => c.sections.map((s) => [s.division, `slot ${sectionSlotText(s)}`, s.instructors.join(", "), [...new Set(sectionSessions(s).map((x) => x.venue).filter(Boolean))].join(", ")].filter(Boolean).join(" · ")).join(" | ");
+  return (
+    <div className="disagree" role="note">
+      <h3>{course.local === "added" ? "You added this course by hand" : "You edited this course"}</h3>
+      <p>
+        {course.local === "added"
+          ? "It isn't from ASC and isn't checked against ASC's rules. It only exists on this device."
+          : "The details below are yours where you changed them; the rest, including who may register, is still ASC's. This is only on this device."}
+      </p>
+      {course.myNote && <p>Your remark: {course.myNote}</p>}
+      {asc && <p>ASC lists: {line(asc) || "no schedule"}</p>}
+      <p>
+        <a href={href({ tab: "planner" })}>Change or undo it in the Planner</a>
+      </p>
+    </div>
+  );
+}
+
 export function sectionName(c: Course, i: number) {
   const s = c.sections[i];
   if (!s) return "";
   const who = s.instructors.join(", ") || "instructor not listed";
-  return `${s.division ? s.division + ": " : ""}slot ${slotLabel(s.slots)}, ${who}`;
+  return `${s.division ? s.division + ": " : ""}slot ${sectionSlotText(s)}, ${who}`;
 }
 
 /** "Mon Thu 9:30–10:25, Wed 11:05–12:30" */
@@ -155,7 +177,7 @@ function ByProfessor({ course, offerings }: { course: Course; offerings: Offerin
       for (const n of s.instructors) {
         const k = profKey(n);
         const r = now.get(k) ?? { name: n, secs: [] };
-        r.secs.push(s.division || (course.sections.length > 1 ? `slot ${slotLabel(s.slots)}` : ""));
+        r.secs.push(s.division || (course.sections.length > 1 ? `slot ${sectionSlotText(s)}` : ""));
         now.set(k, r);
       }
     }
@@ -338,6 +360,7 @@ export function CourseDetail({
         <p className="detail__facts">
           {[course.dept, course.credits ? `${course.credits} credits` : null, course.type, course.category?.replace(/\.$/, "")].filter(Boolean).join(", ")}
         </p>
+        {course.local && <MineBox data={data} course={course} />}
         <CountsToward data={data} code={course.code} />
         <p className="detail__tools">
           <button type="button" className="link" onClick={() => compare.toggle(course.code)} aria-pressed={compare.has(course.code)}>
@@ -406,7 +429,7 @@ export function CourseDetail({
                       </td>
                     )}
                     <td>{s.division || (course.sections.length > 1 ? i + 1 : "–")}</td>
-                    <td>{slotLabel(s.slots)}</td>
+                    <td>{sectionSlotText(s)}</td>
                     <td>{sessionText(s) || "–"}</td>
                     <td>{s.venue ? s.venue.replace(/^Class Room\s*:\s*/i, "") : "–"}</td>
                     <td>

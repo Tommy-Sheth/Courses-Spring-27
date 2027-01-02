@@ -216,6 +216,8 @@ const roundName = (name: string) => `${name.replace(/ courses$/i, "")} round`;
  */
 export function courseVerdict(code: string, data: Data, p: Profile): Verdict {
   const course: Course | undefined = data.byCode.get(code);
+  // a course the student made up has no ASC rules to check
+  if (course?.local === "added") return { status: "unknown", checks: [{ label: "Eligibility", status: "unknown", detail: "You added this course yourself, so it isn't checked against ASC's rules" }] };
   const entries = data.preregByCode.get(code) ?? [];
   const checks: Check[] = [];
   let regular: Status = "yes";
